@@ -1,19 +1,22 @@
+// The plugin behind the manifest: a room's scenes (Scene Studio) as keys on a tile, and the same
+// scenes on a card when a finger taps beside the keys. See README.md for the whole picture.
 #pragma once
+
 #include "esphome/core/component.h"
 #include "esphome/components/smart_display/plugin_api.h"
 
-#include <string>
-#include <vector>
-
 namespace esphome::scene_gallery {
 
-// One scene of the gallery, as the add-on sends it and the sync script's naming fills it in.
+// One scene, in fixed fields: the gallery keeps its scenes in one tessera::List, which is one
+// block in PSRAM, never many small strings in the memory inside the chip that Wi-Fi and a
+// picture's download need (docs/PLUGINS.md, "Memory", as the official plugins keep theirs).
+// The sizes follow the app: a name is cut at 48 bytes, a picture's path at 72, a state at 32.
 struct Scene {
-  std::string key;      // the option it came from ("" for the tile's own entity)
-  std::string entity;   // scene.living_room_relax, what a tap turns on
-  std::string name;     // the scene's friendly name
-  std::string picture;  // /local/<folder>/<scene>.jpeg, by the sync script's naming
-  std::string state;    // the moment the scene last ran, an ISO time, or unknown/unavailable
+  char key[10];      // the option the scene came from ("" for the tile's own entity)
+  char entity[48];   // scene.living_room_relax, what a tap turns on
+  char name[48];     // the scene's friendly name, or "" to fall back to the entity's own part
+  char picture[72];  // /local/<folder>/<object id>.jpeg, by the sync script's naming
+  char state[32];    // the moment the scene last ran (an ISO time), or unknown/unavailable
 };
 
 // The plugin: one tile (a room's scene gallery) and one card (the same scenes large).
@@ -24,14 +27,14 @@ class SceneGalleryPlugin : public Component, public tessera::Plugin {
 
   // The card cannot read the options of the tile it was opened from, so the tile hands its scenes
   // over on the way, and the card reads them in open().
-  void open(const std::vector<Scene> &scenes, const std::string &entity, int tile) {
+  void open(const tessera::List<Scene> &scenes, const char *entity, int tile) {
     opened_ = scenes;
     tessera::open_card(plugin_id(), "scenes", entity, tile);
   }
-  const std::vector<Scene> &opened() const { return opened_; }
+  const tessera::List<Scene> &opened() const { return opened_; }
 
  private:
-  std::vector<Scene> opened_;
+  tessera::List<Scene> opened_;  // what the tile handed over, until the card closes
 };
 
 }  // namespace esphome::scene_gallery

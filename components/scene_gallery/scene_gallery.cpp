@@ -8,8 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <string>
-#include <vector>
+#include <cstring>
 
 namespace esphome::scene_gallery {
 
@@ -19,23 +18,23 @@ namespace ui = tessera::ui;
 static constexpr size_t SLOTS = 8;  // the tile's own scene and the seven options
 
 // A scene's picture under /local/, by the sync script's naming: the object id of its entity.
-static std::string picture_of(const std::string &folder, const std::string &entity) {
-  std::string id = entity;
-  static const std::string DOMAIN = "scene.";
-  if (id.rfind(DOMAIN, 0) == 0) {
-    id = id.substr(DOMAIN.size());
+static void picture_of(const char *folder, const char *entity, char *out, size_t size) {
+  static const char DOMAIN[] = "scene.";
+  const char *id = entity;
+  if (strncmp(id, DOMAIN, sizeof(DOMAIN) - 1) == 0) {
+    id += sizeof(DOMAIN) - 1;
   }
-  return "/local/" + folder + "/" + id + ".jpeg";
+  snprintf(out, size, "/local/%s/%s.jpeg", folder, id);
 }
 
 // A scene's state says it ran: an ISO time begins with the year, a digit; unknown and unavailable
 // begin with a letter.
-static bool ran(const std::string &state) { return !state.empty() && state[0] >= '0' && state[0] <= '9'; }
+static bool ran(const char *state) { return state[0] >= '0' && state[0] <= '9'; }
 
 // The name to draw for a scene before its data came: the tail of its entity id.
-static std::string fallback_name(const std::string &entity) {
-  const size_t dot = entity.find('.');
-  return dot == std::string::npos ? entity : entity.substr(dot + 1);
+static const char *fallback_name(const char *entity) {
+  const char *dot = strchr(entity, '.');
+  return dot ? dot + 1 : entity;
 }
 
 // One key: a place for the picture, the scene's name, and the accent bar of the active scene.
@@ -52,10 +51,10 @@ struct Key {
 // filled) leaves the scene as it was.
 static void read_part(JsonVariantConst part, Scene &scene) {
   if (part["state"].is<const char *>()) {
-    scene.state = part["state"].as<const char *>();
+    snprintf(scene.state, sizeof(scene.state), "%s", part["state"].as<const char *>());
   }
   if (part["name"].is<const char *>()) {
-    scene.name = part["name"].as<const char *>();
+    snprintf(scene.name, sizeof(scene.name), "%s", part["name"].as<const char *>());
   }
 }
 
@@ -92,7 +91,7 @@ static void place_key(Key &key, int x, int y, int w, int h, bool show_names, boo
 
 // Fills a key with its scene: the name, the picture, and the bar of the scene that ran last.
 static void fill_key(Key &key, const Scene &scene, bool active, bool has_pictures) {
-  ui::set_text(key.name, scene.name.empty() ? fallback_name(scene.entity) : scene.name);
+  ui::set_text(key.name, scene.name[0] ? scene.name : fallback_name(scene.entity));
   if (has_pictures && key.picture) {
     ui::set_picture(key.picture, scene.picture, tessera::Fit::COVER);
   }
@@ -120,11 +119,13 @@ static void show_key(Key &key, bool shown) {
   }
 }
 
-// The scene that ran last, or scenes.size() when none did.
-static size_t active_of(const std::vector<Scene> &scenes) {
+// The scene that ran last, or scenes.size() when none did. States are ISO times: the newest is the
+// lexicographically greatest.
+static size_t active_of(const tessera::List<Scene> &scenes) {
   size_t active = scenes.size();
   for (size_t i = 0; i < scenes.size(); ++i) {
-    if (ran(scenes[i].state) && (active >= scenes.size() || scenes[i].state > scenes[active].state)) {
+    if (ran(scenes[i].state) &&
+        (active >= scenes.size() || strcmp(scenes[i].state, scenes[active].state) > 0)) {
       active = i;
     }
   }
@@ -140,16 +141,18 @@ class GalleryTile : public tessera::Tile {
     width_ = c.width;
     height_ = c.height;
     tile_ = c.tile;
-    folder_ = c.options["folder"] | "scene-gallery";
+    snprintf(folder_, sizeof(folder_), "%s", c.options["folder"] | "scene-gallery");
     show_names_ = c.options["show_names"] | true;
     has_pictures_ = ui::pictures();
 
     // The tile's own entity is scene 1; the options chose scenes 2 to 8.
-    slots_[0] = {Slot{"", std::string(c.entity ? c.entity : "")}};
+    slots_[0].key[0] = '\0';
+    snprintf(slots_[0].entity, sizeof(slots_[0].entity), "%s", c.entity ? c.entity : "");
     for (size_t i = 1; i < SLOTS; ++i) {
       char option[10];
       snprintf(option, sizeof(option), "scene_%u", static_cast<unsigned>(i + 1));
-      slots_[i] = {Slot{std::string(option), std::string(c.options[option] | "")}};
+      snprintf(slots_[i].key, sizeof(slots_[i].key), "%s", option);
+      snprintf(slots_[i].entity, sizeof(slots_[i].entity), "%s", c.options[option] | "");
     }
 
     gap_ = ui::px(ui::large() ? 8 : 5);
@@ -181,18 +184,18 @@ class GalleryTile : public tessera::Tile {
     scenes_.clear();
     const bool waiting = data["wait"].is<const char *>();
     for (size_t i = 0; i < SLOTS; ++i) {
-      Scene scene;
-      scene.key = slots_[i].key;
-      scene.entity = slots_[i].entity;
-      if (scene.entity.empty()) {
+      if (slots_[i].entity[0] == '\0') {
         continue;  // nobody chose a scene for this slot
       }
-      if (scene.key.empty()) {
+      Scene scene{};
+      snprintf(scene.key, sizeof(scene.key), "%s", slots_[i].key);
+      snprintf(scene.entity, sizeof(scene.entity), "%s", slots_[i].entity);
+      if (scene.key[0] == '\0') {
         read_part(data, scene);  // the tile's own entity
       } else {
-        read_part(data["entities"][scene.key.c_str()], scene);
+        read_part(data["entities"][scene.key], scene);
       }
-      scene.picture = picture_of(folder_, scene.entity);
+      picture_of(folder_, scene.entity, scene.picture, sizeof(scene.picture));
       scenes_.push_back(scene);
     }
 
@@ -251,7 +254,7 @@ class GalleryTile : public tessera::Tile {
           continue;
         }
         if (p.x >= key.x && p.x < key.x + key.w && p.y >= key.y && p.y < key.y + key.h) {
-          if (i < scenes_.size() && !scenes_[i].entity.empty()) {
+          if (i < scenes_.size() && scenes_[i].entity[0]) {
             tessera::action("scene.turn_on", scenes_[i].entity);
           }
           return;  // one tap does one thing
@@ -274,17 +277,20 @@ class GalleryTile : public tessera::Tile {
     }
   }
 
+  // The slots in fixed fields, and the scenes in one tessera::List: one block in PSRAM, never many
+  // small strings in the memory inside the chip (docs/PLUGINS.md, "Memory").
   struct Slot {
-    std::string key, entity;
+    char key[10];
+    char entity[48];
   };
 
   SceneGalleryPlugin *plugin_;
   int width_ = 0, height_ = 0, tile_ = -1;
   int gap_ = 0, cols_cap_ = 1, rows_cap_ = 1;
   bool show_names_ = true, has_pictures_ = false;
-  std::string folder_;
-  Slot slots_[SLOTS];
-  std::vector<Scene> scenes_;
+  char folder_[40];
+  Slot slots_[SLOTS]{};
+  tessera::List<Scene> scenes_;
   Key keys_[SLOTS];
   lv_obj_t *hint_ = nullptr;
 };
@@ -348,10 +354,10 @@ class ScenesCard : public tessera::Card {
     }
     // What changed since the tile opened the card: the states and the names.
     for (auto &scene : scenes_) {
-      if (scene.key.empty()) {
+      if (scene.key[0] == '\0') {
         read_part(data, scene);
       } else {
-        read_part(data["entities"][scene.key.c_str()], scene);
+        read_part(data["entities"][scene.key], scene);
       }
     }
     fill();
@@ -377,7 +383,7 @@ class ScenesCard : public tessera::Card {
     for (size_t i = 0; i < scenes_.size() && i < SLOTS; ++i) {
       const Key &key = keys_[i];
       if (p.x >= key.x && p.x < key.x + key.w && p.y >= key.y && p.y < key.y + key.h) {
-        if (!scenes_[i].entity.empty()) {
+        if (scenes_[i].entity[0]) {
           tessera::action("scene.turn_on", scenes_[i].entity);
         }
         return;
@@ -396,7 +402,7 @@ class ScenesCard : public tessera::Card {
   SceneGalleryPlugin *plugin_;
   int width_ = 0, height_ = 0, gap_ = 0;
   bool has_pictures_ = false;
-  std::vector<Scene> scenes_;
+  tessera::List<Scene> scenes_;
   Key keys_[SLOTS];
   lv_obj_t *hint_ = nullptr;
 };
