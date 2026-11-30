@@ -20,6 +20,8 @@
     "scene_hint": "Another scene of the same room.",
     "show_names": "Scene names",
     "show_names_hint": "The scene's name under its picture.",
+    "entity_pictures": "Image entities",
+    "entity_pictures_hint": "Take the pictures from the Scene Gallery Sync integration's image entities, at /api/image_proxy/image.<scene>. Turn on under the Tessera add-on (HAOS, Supervised), where /local/ cannot reach the tile.",
     "folder": "Picture folder",
     "folder_hint": "Where the scene's pictures are, under /local/: scripts/sync_scene_images.py copies them there.",
     "card_name": "Scenes"

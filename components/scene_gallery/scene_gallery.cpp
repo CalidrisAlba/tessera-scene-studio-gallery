@@ -17,14 +17,22 @@ namespace ui = tessera::ui;
 
 static constexpr size_t SLOTS = 8;  // the tile's own scene and the seven options
 
-// A scene's picture under /local/, by the sync script's naming: the object id of its entity.
-static void picture_of(const char *folder, const char *entity, char *out, size_t size) {
+// A scene's picture address. Under /local/, by the sync script's naming (the object id of its
+// entity), or through the sync integration's image entity (image.<object id>), at the address that
+// passes the add-on's Supervisor proxy: it forwards paths under /api/ alone, so a picture under
+// /local/ never reaches a tile when Tessera runs as the add-on (HAOS, Supervised).
+static void picture_of(const char *folder, const char *entity, char *out, size_t size,
+                       bool entity_pictures) {
   static const char DOMAIN[] = "scene.";
   const char *id = entity;
   if (strncmp(id, DOMAIN, sizeof(DOMAIN) - 1) == 0) {
     id += sizeof(DOMAIN) - 1;
   }
-  snprintf(out, size, "/local/%s/%s.jpeg", folder, id);
+  if (entity_pictures) {
+    snprintf(out, size, "/api/image_proxy/image.%s", id);
+  } else {
+    snprintf(out, size, "/local/%s/%s.jpeg", folder, id);
+  }
 }
 
 // A scene's state says it ran: an ISO time begins with the year, a digit; unknown and unavailable
@@ -143,6 +151,7 @@ class GalleryTile : public tessera::Tile {
     tile_ = c.tile;
     snprintf(folder_, sizeof(folder_), "%s", c.options["folder"] | "scene-gallery");
     show_names_ = c.options["show_names"] | true;
+    entity_pictures_ = c.options["entity_pictures"] | false;
     has_pictures_ = ui::pictures();
 
     // The tile's own entity is scene 1; the options chose scenes 2 to 8.
@@ -195,7 +204,7 @@ class GalleryTile : public tessera::Tile {
       } else {
         read_part(data["entities"][scene.key], scene);
       }
-      picture_of(folder_, scene.entity, scene.picture, sizeof(scene.picture));
+      picture_of(folder_, scene.entity, scene.picture, sizeof(scene.picture), entity_pictures_);
       scenes_.push_back(scene);
     }
 
@@ -287,7 +296,7 @@ class GalleryTile : public tessera::Tile {
   SceneGalleryPlugin *plugin_;
   int width_ = 0, height_ = 0, tile_ = -1;
   int gap_ = 0, cols_cap_ = 1, rows_cap_ = 1;
-  bool show_names_ = true, has_pictures_ = false;
+  bool show_names_ = true, entity_pictures_ = false, has_pictures_ = false;
   char folder_[40];
   Slot slots_[SLOTS]{};
   tessera::List<Scene> scenes_;

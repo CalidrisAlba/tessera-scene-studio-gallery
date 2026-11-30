@@ -7,7 +7,7 @@
 # translations/<language>.json, part "app". docs/MANIFEST.md of the Tessera plugins repository has
 # every field.
 id: scene_gallery
-version: 0.2.0
+version: 0.3.0
 api: "0.15"
 icon: palette
 maintainer: CalidrisAlba
@@ -52,6 +52,11 @@ tiles:
       - { id: scene_8, kind: entity, domains: [scene], label: scene_8, hint: scene_hint }
       # The scene's name under its picture (a board without pictures shows the names alone).
       - { id: show_names, kind: toggle, default: true, label: show_names, hint: show_names_hint }
+      # The pictures from the Scene Gallery Sync integration's image entities, at
+      # /api/image_proxy/image.<scene>: the address that passes the Tessera add-on's Supervisor
+      # proxy, where /local/ cannot reach the tile.
+      - { id: entity_pictures, kind: toggle, default: false, label: entity_pictures,
+          hint: entity_pictures_hint }
       # Where the scene's pictures are: /local/<folder>/<scene>.jpeg, put there by the sync script.
       - { id: folder, kind: text, default: scene-gallery, label: folder, hint: folder_hint }
 

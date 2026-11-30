@@ -16,6 +16,7 @@ plugin's card with the same scenes large, and the scene that ran last wears an a
 | Scene 2 … Scene 8 | Up to seven more scenes of the same room. The tile shows as many keys as fit its size: a few on a small tile, all eight on a full page. |
 | Scene names | The scene's name under its picture (a board without pictures shows the names alone). |
 | Picture folder | Where the scene's pictures are, under `/local/`. Default `scene-gallery`. |
+| Image entities | Take each key's picture from the Sync integration's image entities, at `/api/image_proxy/image.<scene>`. Off by default. |
 
 ## The pictures
 
@@ -32,6 +33,13 @@ Assistant does so on its own, with nothing to run by hand: it copies when Home A
 when a scene is added or removed, and within about a minute after Scene Studio's files change, and
 it converts pictures that are not JPEG. Its folder option has to say the same as the tile's
 *Picture folder* option.
+
+**Under the Tessera add-on** (HAOS or Supervised), those `/local/` files cannot reach the screen:
+the add-on fetches them through the Supervisor's proxy, which forwards paths under `/api/` alone,
+so a `/local/` address answers 404 there. Turn the tile's **Image entities** option on for that
+case: it needs Scene Gallery Sync 0.2.0+, which creates one image entity per saved scene, and the
+tile then takes each key's picture from `/api/image_proxy/image.<scene>` instead. A Tessera
+running from Docker Compose reaches `/local/` files as they are; leave the option off there.
 
 The script `scripts/sync_scene_images.py` does the same from a shell, for a sync without Home
 Assistant running (an SSH session or an add-on shell), from the config directory or with
@@ -61,6 +69,7 @@ and daytime scenes behave exactly as they do in Scene Studio's own panel.
 4. Install
    [Scene Gallery Sync](https://github.com/CalidrisAlba/tessera-scene-studio-gallery-sync) for the
    pictures (or run the sync script, see above).
+5. Under the Tessera add-on, turn the tile's **Image entities** option on (see above).
 
 On a computer, the plugins repository's bench shows the plugin on every screen without one:
 

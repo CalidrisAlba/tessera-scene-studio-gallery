@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- The new "Image entities" option takes the keys' pictures from the Scene Gallery Sync
+  integration's image entities, at `/api/image_proxy/image.<scene>`: the address that passes the
+  Tessera add-on's Supervisor proxy, which forwards paths under `/api/` alone, so a picture under
+  `/local/` cannot reach the tile there. Off by default; the `/local/` route stays for a Tessera
+  running from Docker Compose.
+
 ## 0.2.0
 
 - The tile's scenes live in one PSRAM block (tessera::List with fixed fields), the way the official
