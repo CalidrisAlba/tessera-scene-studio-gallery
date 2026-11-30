@@ -52,10 +52,14 @@ and daytime scenes behave exactly as they do in Scene Studio's own panel.
 
 ## Set up
 
-In Tessera: **Plugins → Add with a link**, with this repository's address, then add the plugin to a
-screen and build. Place the **Scenes** tile, give it the room's scenes, and install
-[Scene Gallery Sync](https://github.com/CalidrisAlba/tessera-scene-studio-gallery-sync) for the pictures (or run
-the sync script, see above).
+1. In Tessera: **Plugins → Add with a link**, with
+   `https://github.com/CalidrisAlba/tessera-scene-studio-gallery`.
+2. Add the plugin to a screen and build.
+3. Place the **Scenes** tile and give it the room's scenes: the tile's entity is scene 1, the
+   options *Scene 2 … 8* the rest.
+4. Install
+   [Scene Gallery Sync](https://github.com/CalidrisAlba/tessera-scene-studio-gallery-sync) for the
+   pictures (or run the sync script, see above).
 
 On a computer, the plugins repository's bench shows the plugin on every screen without one:
 
