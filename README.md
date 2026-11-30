@@ -1,11 +1,12 @@
 # Scene gallery
 
 A [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) plugin: a room's scenes as keys
-with their pictures, made for the scenes of [Scene Studio](https://github.com/andrejem/scene-studio)
-(it works with any `scene.*` entity). One tile per room: the scene you give the tile is the first
-key, up to seven more come from its options. Each key shows the scene's preset picture and its name;
-a tap starts the scene, a tap beside the keys opens the plugin's card with the same scenes large,
-and the scene that ran last wears an accent bar.
+with their pictures, made for the scenes of
+[Scene Studio](https://github.com/andrejem/scene-studio) by
+[andrejem](https://github.com/andrejem) (it works with any `scene.*` entity). One tile per room: the
+scene you give the tile is the first key, up to seven more come from its options. Each key shows the
+scene's preset picture and its name; a tap starts the scene, a tap beside the keys opens the
+plugin's card with the same scenes large, and the scene that ran last wears an accent bar.
 
 ## The tile and its options
 
@@ -79,5 +80,12 @@ drawn pictures and a note).
 | `scripts/make_preview_images.py` | The swatches the bench shows, when `preview/` is missing. |
 | `preview.yaml`, `preview/` | What the bench shows. |
 | `translations/` | English and German. |
+
+## With thanks
+
+[Tessera](https://github.com/MaxGramser/homeassistant_espscreen) is by
+[MaxGramser](https://github.com/MaxGramser);
+[Scene Studio](https://github.com/andrejem/scene-studio) is by
+[andrejem](https://github.com/andrejem). This plugin is a small thing on top of their work.
 
 MIT licensed; see [CHANGELOG.md](CHANGELOG.md) for what changed.
