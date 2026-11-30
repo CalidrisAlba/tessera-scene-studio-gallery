@@ -1,0 +1,57 @@
+# Scene gallery: a room's Home Assistant scenes as keys with their pictures, made for the scenes of
+# Scene Studio (works with any scene.* entity). One tile per room: the tile's own entity is the
+# first scene, up to seven more come from its options. Each key shows the scene's picture from
+# /local/<folder>/<scene>.jpeg (scripts/sync_scene_images.py puts them there) and its name; a tap
+# starts the scene, a tap beside the keys opens them large on the plugin's card. The scene that ran
+# last wears an accent bar. No code and no words here: every name, label and hint below is a key into
+# translations/<language>.json, part "app". docs/MANIFEST.md of the Tessera plugins repository has
+# every field.
+id: scene_gallery
+version: 0.1.0
+api: "0.15"
+icon: palette
+maintainer: CalidrisAlba
+license: MIT
+# beta while it finds its feet, stable once people use it every day.
+stage: beta
+topics: [home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 12
+
+permissions:
+  # The one thing the tile does in Home Assistant: turning a scene on.
+  home_assistant_actions: [scene.turn_on]
+
+tiles:
+  - id: room
+    name: tile_name
+    icon: palette
+    # From a few keys on a small tile to a grid that fills the page.
+    sizes: { min: 1x1, max: 4x4, full: true }
+    # Eight keys: a picture place, a name and an accent bar each, and the strings of the scenes.
+    memory: 6000
+    # The tile belongs to a scene: its first key. A tile of an entity may show Home Assistant's own
+    # pictures (/local/...), and the inspector offers the scenes for the tile's entity.
+    domains: [scene]
+    example: tile_example
+    preview: { title: "{name}" }
+    options:
+      # Scenes 2 to 8 of the room. The tile's own entity (the inspector's Entity) is scene 1.
+      - { id: scene_2, kind: entity, domains: [scene], label: scene_2, hint: scene_hint }
+      - { id: scene_3, kind: entity, domains: [scene], label: scene_3, hint: scene_hint }
+      - { id: scene_4, kind: entity, domains: [scene], label: scene_4, hint: scene_hint }
+      - { id: scene_5, kind: entity, domains: [scene], label: scene_5, hint: scene_hint }
+      - { id: scene_6, kind: entity, domains: [scene], label: scene_6, hint: scene_hint }
+      - { id: scene_7, kind: entity, domains: [scene], label: scene_7, hint: scene_hint }
+      - { id: scene_8, kind: entity, domains: [scene], label: scene_8, hint: scene_hint }
+      # The scene's name under its picture (a board without pictures shows the names alone).
+      - { id: show_names, kind: toggle, default: true, label: show_names, hint: show_names_hint }
+      # Where the scene's pictures are: /local/<folder>/<scene>.jpeg, put there by the sync script.
+      - { id: folder, kind: text, default: scene-gallery, label: folder, hint: folder_hint }
+
+cards:
+  # The same scenes large, opened by a tap beside the keys (or while there are none). A key a
+  # finger cannot miss, its picture and its name; a tap starts the scene.
+  - { id: scenes, name: card_name, pictures: 8 }

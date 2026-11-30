@@ -1,0 +1,51 @@
+# What tools/preview.py shows (docs/PREVIEW.md): a living room with four scenes, at a small tile's
+# few keys and as a full page, and a studio with all eight. Every scene's state is the moment it last
+# ran (Scene Studio records it so); the newest, the sunset, wears the accent bar. The pictures stand
+# for what scripts/sync_scene_images.py puts under /local/scene-gallery/.
+tiles:
+  - tile: room
+    name: Living room
+    entity: scene.living_room_relax
+    options:
+      { scene_2: scene.living_room_sunset, scene_3: scene.living_room_read,
+        scene_4: scene.living_room_energize, show_names: true, folder: scene-gallery }
+    sizes: [1x1, 2x2, 3x2, full]
+  - tile: room
+    name: Studio
+    entity: scene.studio_relax
+    options:
+      { scene_2: scene.studio_sunset, scene_3: scene.studio_read, scene_4: scene.studio_energize,
+        scene_5: scene.studio_concentrate, scene_6: scene.studio_nightlight, scene_7: scene.studio_bloom,
+        scene_8: scene.studio_forest, show_names: true, folder: scene-gallery }
+    sizes: [2x2, 4x2, full]
+
+states:
+  scene.living_room_relax:    { state: "2026-11-30T17:42:00+00:00", attributes: { friendly_name: Relax } }
+  scene.living_room_sunset:   { state: "2026-11-30T18:32:00+00:00", attributes: { friendly_name: Sunset } }
+  scene.living_room_read:     { state: "2026-11-30T16:11:00+00:00", attributes: { friendly_name: Read } }
+  scene.living_room_energize: { state: "2026-11-30T07:03:00+00:00", attributes: { friendly_name: Energize } }
+  scene.studio_relax:      { state: "2026-11-29T22:40:00+00:00", attributes: { friendly_name: Relax } }
+  scene.studio_sunset:     { state: "2026-11-30T18:30:00+00:00", attributes: { friendly_name: Sunset } }
+  scene.studio_read:       { state: "2026-11-30T15:05:00+00:00", attributes: { friendly_name: Read } }
+  scene.studio_energize:   { state: "2026-11-30T06:59:00+00:00", attributes: { friendly_name: Energize } }
+  scene.studio_concentrate: { state: "unknown", attributes: { friendly_name: Concentrate } }
+  scene.studio_nightlight:  { state: "unknown", attributes: { friendly_name: Nightlight } }
+  scene.studio_bloom:       { state: "unknown", attributes: { friendly_name: Bloom } }
+  scene.studio_forest:      { state: "unknown", attributes: { friendly_name: Forest } }
+
+cards:
+  - { card: scenes, entity: scene.living_room_relax }
+
+pictures:
+  "/local/scene-gallery/living_room_relax.jpeg":    preview/relax.png
+  "/local/scene-gallery/living_room_sunset.jpeg":   preview/sunset.png
+  "/local/scene-gallery/living_room_read.jpeg":     preview/read.png
+  "/local/scene-gallery/living_room_energize.jpeg": preview/energize.png
+  "/local/scene-gallery/studio_relax.jpeg":        preview/relax.png
+  "/local/scene-gallery/studio_sunset.jpeg":       preview/sunset.png
+  "/local/scene-gallery/studio_read.jpeg":         preview/read.png
+  "/local/scene-gallery/studio_energize.jpeg":     preview/energize.png
+  "/local/scene-gallery/studio_concentrate.jpeg":  preview/concentrate.png
+  "/local/scene-gallery/studio_nightlight.jpeg":   preview/nightlight.png
+  "/local/scene-gallery/studio_bloom.jpeg":        preview/bloom.png
+  "/local/scene-gallery/studio_forest.jpeg":       preview/forest.png

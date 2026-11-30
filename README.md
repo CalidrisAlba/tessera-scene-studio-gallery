@@ -1,0 +1,70 @@
+# Scene gallery
+
+A [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) plugin: a room's scenes as keys
+with their pictures, made for the scenes of [Scene Studio](https://github.com/andrejem/scene-studio)
+(it works with any `scene.*` entity). One tile per room: the scene you give the tile is the first
+key, up to seven more come from its options. Each key shows the scene's preset picture and its name;
+a tap starts the scene, a tap beside the keys opens the plugin's card with the same scenes large,
+and the scene that ran last wears an accent bar.
+
+## The tile and its options
+
+| Option | What |
+|---|---|
+| Entity (the inspector's first field) | Scene 1 of the room. |
+| Scene 2 … Scene 8 | Up to seven more scenes of the same room. The tile shows as many keys as fit its size: a few on a small tile, all eight on a full page. |
+| Scene names | The scene's name under its picture (a board without pictures shows the names alone). |
+| Picture folder | Where the scene's pictures are, under `/local/`. Default `scene-gallery`. |
+
+## The pictures, and the one step they need
+
+Tessera screens may only show pictures of Home Assistant's own: `/local/`,
+`/api/image/serve/` and `/api/image_proxy/`. Scene Studio serves its preset pictures under
+`/api/scene_studio/image/...`, which a screen refuses, so this plugin asks for each scene's picture
+at
+
+    /local/<picture folder>/<object id>.jpeg        (object id = the part of scene.living_room_relax after "scene.")
+
+and `scripts/sync_scene_images.py` puts them there. Run it on the Home Assistant host (an SSH
+session or an add-on shell), from the config directory or with `--config`:
+
+    python3 scripts/sync_scene_images.py --config /homeassistant/config
+
+It reads Scene Studio's files (nothing of Scene Studio is changed, and Home Assistant need not
+run), copies each saved scene's preset picture, builtin or made in the panel, to
+`www/scene-gallery/<object id>.jpeg`, and leaves alone what is already there. Run it again whenever
+scenes or their pictures change; a cron job or a `shell_command` automation fits. `--prune` also
+removes files in the folder that no scene wants any more. Pictures that are not JPEG (a photo the
+panel was given as PNG or WebP) are copied with a warning: Tessera screens decode JPEG, so convert
+those once (`magick in.png out.jpg`).
+
+The tile needs the scene entities, not Scene Studio's raw storage: Scene Studio makes one
+`scene.*` entity per saved scene, and this plugin turns those on, so dynamic scenes, music scenes
+and daytime scenes behave exactly as they do in Scene Studio's own panel.
+
+## Set up
+
+In Tessera: **Plugins → Add with a link**, with this repository's address, then add the plugin to a
+screen and build. Place the **Scenes** tile, give it the room's scenes, and run the sync script for
+the pictures.
+
+On a computer, the plugins repository's bench shows the plugin on every screen without one:
+
+    python3 tools/preview.py /path/to/tessera-scene-studio-gallery
+
+It shows the tiles with the swatches of `preview/` for the scenes' pictures; when they are missing,
+`python3 scripts/make_preview_images.py` makes them once (the bench also runs without them, with
+drawn pictures and a note).
+
+## Files
+
+| File | What |
+|---|---|
+| `tessera-plugin.yaml` | The manifest: the tile, its options, the card. |
+| `components/scene_gallery/` | The tile and the card, C++ for the screen's firmware. |
+| `scripts/sync_scene_images.py` | The picture pipeline, Python standard library only. |
+| `scripts/make_preview_images.py` | The swatches the bench shows, when `preview/` is missing. |
+| `preview.yaml`, `preview/` | What the bench shows. |
+| `translations/` | English and German. |
+
+MIT licensed; see [CHANGELOG.md](CHANGELOG.md) for what changed.
