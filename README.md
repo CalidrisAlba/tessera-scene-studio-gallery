@@ -16,7 +16,7 @@ and the scene that ran last wears an accent bar.
 | Scene names | The scene's name under its picture (a board without pictures shows the names alone). |
 | Picture folder | Where the scene's pictures are, under `/local/`. Default `scene-gallery`. |
 
-## The pictures, and the one step they need
+## The pictures
 
 Tessera screens may only show pictures of Home Assistant's own: `/local/`,
 `/api/image/serve/` and `/api/image_proxy/`. Scene Studio serves its preset pictures under
@@ -25,8 +25,16 @@ at
 
     /local/<picture folder>/<object id>.jpeg        (object id = the part of scene.living_room_relax after "scene.")
 
-and `scripts/sync_scene_images.py` puts them there. Run it on the Home Assistant host (an SSH
-session or an add-on shell), from the config directory or with `--config`:
+and something has to put them there. The companion
+[Scene Gallery Sync](https://github.com/CalidrisAlba/scene-gallery-sync) integration for Home
+Assistant does so on its own, with nothing to run by hand: it copies when Home Assistant starts,
+when a scene is added or removed, and within about a minute after Scene Studio's files change, and
+it converts pictures that are not JPEG. Its folder option has to say the same as the tile's
+*Picture folder* option.
+
+The script `scripts/sync_scene_images.py` does the same from a shell, for a sync without Home
+Assistant running (an SSH session or an add-on shell), from the config directory or with
+`--config`:
 
     python3 scripts/sync_scene_images.py --config /homeassistant/config
 
@@ -45,8 +53,9 @@ and daytime scenes behave exactly as they do in Scene Studio's own panel.
 ## Set up
 
 In Tessera: **Plugins → Add with a link**, with this repository's address, then add the plugin to a
-screen and build. Place the **Scenes** tile, give it the room's scenes, and run the sync script for
-the pictures.
+screen and build. Place the **Scenes** tile, give it the room's scenes, and install
+[Scene Gallery Sync](https://github.com/CalidrisAlba/scene-gallery-sync) for the pictures (or run
+the sync script, see above).
 
 On a computer, the plugins repository's bench shows the plugin on every screen without one:
 
