@@ -1,4 +1,3 @@
-
 // Scene gallery: a room's scenes as keys with their pictures. The tile shows as many keys as fit
 // (a small tile a few, a full page all eight), a tap on a key turns the scene on, a tap beside the
 // keys opens the card that shows them large. The scene that ran last wears an accent bar: a scene's
