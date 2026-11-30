@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "choose": "Choose scenes"
+  },
+  "app": {
+    "name": "Scene gallery",
+    "summary": "A room's scenes as keys with their pictures, made for the scenes of Scene Studio. A tap starts a scene, a tap beside the keys opens them large, and the scene that ran last wears an accent bar.",
+    "tile_name": "Scenes",
+    "tile_example": "The scenes of a room",
+    "scene_2": "Scene 2",
+    "scene_3": "Scene 3",
+    "scene_4": "Scene 4",
+    "scene_5": "Scene 5",
+    "scene_6": "Scene 6",
+    "scene_7": "Scene 7",
+    "scene_8": "Scene 8",
+    "scene_hint": "Another scene of the same room.",
+    "show_names": "Scene names",
+    "show_names_hint": "The scene's name under its picture.",
+    "folder": "Picture folder",
+    "folder_hint": "Where the scene's pictures are, under /local/: scripts/sync_scene_images.py copies them there.",
+    "card_name": "Scenes"
+  }
+}

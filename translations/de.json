@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "name": "Deutsch"
+  },
+  "screen": {
+    "choose": "Szenen wählen"
+  },
+  "app": {
+    "name": "Szenen-Galerie",
+    "summary": "Die Szenen eines Raums als Kacheln mit ihren Bildern, gemacht für die Szenen von Scene Studio. Ein Tipp startet eine Szene, ein Tipp daneben zeigt sie groß, und die Szene, die zuletzt lief, trägt einen Balken.",
+    "tile_name": "Szenen",
+    "tile_example": "Die Szenen eines Raums",
+    "scene_2": "Szene 2",
+    "scene_3": "Szene 3",
+    "scene_4": "Szene 4",
+    "scene_5": "Szene 5",
+    "scene_6": "Szene 6",
+    "scene_7": "Szene 7",
+    "scene_8": "Szene 8",
+    "scene_hint": "Eine weitere Szene desselben Raums.",
+    "show_names": "Szenennamen",
+    "show_names_hint": "Der Name der Szene unter ihrem Bild.",
+    "folder": "Bildordner",
+    "folder_hint": "Wo die Szenenbilder liegen, unter /local/: scripts/sync_scene_images.py kopiert sie dorthin.",
+    "card_name": "Szenen"
+  }
+}
