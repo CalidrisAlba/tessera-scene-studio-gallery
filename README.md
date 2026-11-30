@@ -26,7 +26,7 @@ at
     /local/<picture folder>/<object id>.jpeg        (object id = the part of scene.living_room_relax after "scene.")
 
 and something has to put them there. The companion
-[Scene Gallery Sync](https://github.com/CalidrisAlba/scene-gallery-sync) integration for Home
+[Scene Gallery Sync](https://github.com/CalidrisAlba/tessera-scene-studio-gallery-sync) integration for Home
 Assistant does so on its own, with nothing to run by hand: it copies when Home Assistant starts,
 when a scene is added or removed, and within about a minute after Scene Studio's files change, and
 it converts pictures that are not JPEG. Its folder option has to say the same as the tile's
@@ -54,7 +54,7 @@ and daytime scenes behave exactly as they do in Scene Studio's own panel.
 
 In Tessera: **Plugins → Add with a link**, with this repository's address, then add the plugin to a
 screen and build. Place the **Scenes** tile, give it the room's scenes, and install
-[Scene Gallery Sync](https://github.com/CalidrisAlba/scene-gallery-sync) for the pictures (or run
+[Scene Gallery Sync](https://github.com/CalidrisAlba/tessera-scene-studio-gallery-sync) for the pictures (or run
 the sync script, see above).
 
 On a computer, the plugins repository's bench shows the plugin on every screen without one:
