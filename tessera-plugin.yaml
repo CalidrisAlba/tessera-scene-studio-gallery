@@ -4,11 +4,12 @@
 # /local/<folder>/<scene>.jpeg (scripts/sync_scene_images.py puts them there) and its name; a tap
 # starts the scene, a tap beside the keys opens them large on the plugin's card. The scene that
 # ran last wears a mark, a bar or a frame. With the stop key on, one more key ends Scene Studio's
-# dynamic lights. No code and no words here: every name, label and hint below is a key into
+# dynamic lights. A lights-off key of the sync integration (scene.*_off, like scene.gallery_off)
+# wears the power icon instead of a picture. No code and no words here: every name, label and hint below is a key into
 # translations/<language>.json, part "app". docs/MANIFEST.md of the Tessera plugins repository has
 # every field.
 id: scene_gallery
-version: 0.4.0
+version: 0.5.0
 api: "0.15"
 icon: palette
 maintainer: CalidrisAlba

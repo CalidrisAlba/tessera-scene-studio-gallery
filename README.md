@@ -31,8 +31,9 @@ entities too, so they take part like any scene).
 For turning the lights off there is nothing to set on the tile: the
 [Scene Gallery Sync](https://github.com/CalidrisAlba/tessera-scene-studio-gallery-sync) integration
 (0.4.0+, *Lights-off keys* setting) adds `scene.gallery_off`, a scene entity that turns the
-lights of the scene that ran last off, and one `scene.<scene>_off` per scene. Add them to the tile
-like any other scene.
+lights of every scene that ran since it last did off (all of them on a second tap), and one
+`scene.<scene>_off` per scene. Add them to the tile like any other scene: a key whose entity
+ends in `_off` wears the power icon instead of a picture (it has none).
 
 ## The pictures
 

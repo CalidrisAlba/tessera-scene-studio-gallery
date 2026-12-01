@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- Fixed the stop key: on the tile, one key too many was laid over its cell, so a tap landed on
+  that empty key and did nothing; and the stop key wore the mark of the scene that ran last for
+  good, a blue frame (or bar) that never left it. The stop key wears no mark now, on the tile and
+  on the card, and its taps reach it.
+- A lights-off key (a `scene.*_off` entity of the Scene Gallery Sync integration, like
+  `scene.gallery_off`) wears the power icon where a picture would be, on the tile and on the
+  card, instead of trying to show a picture it has not.
+
 ## 0.4.0
 
 - The mark of the scene that ran last is a small frame around its key by default, or a bar across

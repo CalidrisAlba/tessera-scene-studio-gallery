@@ -4,7 +4,9 @@
 // the top of its key or a small frame around it (the "Mark" option; the frame is the default).
 // With the "Stop dynamic lights" option on, one more key at the end stops Scene Studio's dynamic
 // lights. A scene's state is the moment it last ran, an ISO time that begins with the year
-// ("2026-11-30 ..."), while unknown and unavailable begin with a letter.
+// ("2026-11-30 ..."), while unknown and unavailable begin with a letter. A lights-off key (a
+// scene.*_off entity of the sync integration) runs like a scene and wears the power icon where a
+// picture would be.
 #include "scene_gallery.h"
 
 #include <algorithm>
@@ -21,6 +23,9 @@ static constexpr size_t SLOTS = 8;  // the tile's own scene and the seven option
 
 // The icon of the stop key, of Tessera's own set: "stop".
 static constexpr uint32_t STOP_ICON = 0xF04DB;
+
+// The icon of the lights-off keys, of Tessera's own set: "power-standby".
+static constexpr uint32_t OFF_ICON = 0xF0906;
 
 // A scene's picture address. Under /local/, by the sync script's naming (the object id of its
 // entity), or through the sync integration's image entity (image.<object id>), at the address that
@@ -50,6 +55,15 @@ static const char *fallback_name(const char *entity) {
   return dot ? dot + 1 : entity;
 }
 
+// One of the Scene Gallery Sync integration's lights-off keys: it runs like a scene (Home
+// Assistant writes the moment into its state, so it takes the mark of the scene that ran last),
+// but its id always ends in _off. It wears an icon instead of a picture, for it has none.
+static bool is_off_key(const char *entity) {
+  const char *tail = fallback_name(entity);
+  const size_t len = strlen(tail);
+  return len > 4 && strcmp(tail + len - 4, "_off") == 0;
+}
+
 // One key: a place for the picture, the scene's name, the icon of the stop key, and the mark of
 // the scene that ran last.
 struct Key {
@@ -76,13 +90,20 @@ static lv_obj_t *make_mark(lv_obj_t *parent, bool frame) {
 }
 
 // The mark of a key, where its cell is: a bar across the top, or a frame around the whole key.
+// The stop key wears none (it is not a scene and never runs), so its mark is empty.
 static void place_mark(Key &key, bool frame) {
+  if (key.mark == nullptr) {
+    return;
+  }
   lv_obj_set_pos(key.mark, key.x, key.y);
   lv_obj_set_size(key.mark, key.w, frame ? key.h : ui::px(3));
 }
 
 // The mark of a key in the colour of this look (the theme changed, or the key was made).
 static void color_mark(Key &key, bool frame) {
+  if (key.mark == nullptr) {
+    return;
+  }
   if (frame) {
     lv_obj_set_style_border_color(key.mark, ui::color(theme::ACCENT), 0);
   } else {
@@ -147,6 +168,9 @@ static void fill_key(Key &key, const Scene &scene, bool active, bool has_picture
   if (has_pictures && key.picture) {
     ui::set_picture(key.picture, scene.picture, tessera::Fit::COVER);
   }
+  if (key.mark == nullptr) {
+    return;  // the stop key wears no mark: it is not a scene and never runs
+  }
   if (active) {
     lv_obj_remove_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
   } else {
@@ -158,7 +182,6 @@ static void show_key(Key &key, bool shown) {
   key.shown = shown;
   if (shown) {
     lv_obj_remove_flag(key.name, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_remove_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
     if (key.picture) {
       lv_obj_remove_flag(key.picture, LV_OBJ_FLAG_HIDDEN);
     }
@@ -167,12 +190,18 @@ static void show_key(Key &key, bool shown) {
     }
   } else {
     lv_obj_add_flag(key.name, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
     if (key.picture) {
       lv_obj_add_flag(key.picture, LV_OBJ_FLAG_HIDDEN);
     }
     if (key.icon) {
       lv_obj_add_flag(key.icon, LV_OBJ_FLAG_HIDDEN);
+    }
+  }
+  if (key.mark) {
+    if (shown) {
+      lv_obj_remove_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
+    } else {
+      lv_obj_add_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
     }
   }
 }
@@ -234,19 +263,24 @@ class GalleryTile : public tessera::Tile {
     for (size_t i = 0; i < SLOTS; ++i) {
       Key &key = keys_[i];
       key.made = true;
-      if (has_pictures_) {
+      if (is_off_key(slots_[i].entity)) {
+        // An off key (the sync integration's): its icon where a picture would be
+        key.icon = ui::label(c.parent, Font::ICON, theme::ACCENT);
+        ui::set_text(key.icon, ui::icon(OFF_ICON));
+      } else if (has_pictures_) {
         key.picture = ui::picture(c.parent);
       }
       key.name = ui::label(c.parent, Font::BODY, theme::INK_SOFT);
       key.mark = make_mark(c.parent, frame_);  // after the picture and the name: over them
       show_key(key, false);
     }
-    // The stop key (no picture, no scene): its icon, its name and a mark it never wears.
+    // The stop key (no picture, no scene): its icon and its name. No mark: it is not a scene
+    // and never runs last, so a mark of its own would sit on it for good.
     stop_key_.made = true;
     stop_key_.icon = ui::label(c.parent, Font::ICON, theme::ACCENT);
     ui::set_text(stop_key_.icon, ui::icon(STOP_ICON));
     stop_key_.name = ui::label(c.parent, Font::BODY, theme::INK_SOFT);
-    stop_key_.mark = make_mark(c.parent, frame_);
+    stop_key_.mark = nullptr;
     show_key(stop_key_, false);
 
     hint_ = ui::label(c.parent, Font::BODY, theme::MUTED);
@@ -301,7 +335,9 @@ class GalleryTile : public tessera::Tile {
     const int cw = std::max(1, (width_ - (cols - 1) * gap_) / cols);
     const int ch = std::max(1, (height_ - (rows - 1) * gap_) / rows);
     for (int i = 0; i < (int) SLOTS; ++i) {
-      if (i < n) {
+      // Only the scenes (i < shown): the cell at index shown belongs to the stop key, and a
+      // key shown over it would take its taps and leave them doing nothing.
+      if (i < (int) shown) {
         place_key(keys_[i], (i % cols) * (cw + gap_), (i / cols) * (ch + gap_), cw, ch, show_names_,
                   has_pictures_, frame_);
         show_key(keys_[i], true);
@@ -328,6 +364,9 @@ class GalleryTile : public tessera::Tile {
     ui::set_color(hint_, theme::MUTED);
     for (auto &key : keys_) {
       ui::set_color(key.name, theme::INK_SOFT);
+      if (key.icon) {
+        ui::set_color(key.icon, theme::ACCENT);  // an off key's icon
+      }
       color_mark(key, frame_);
     }
     ui::set_color(stop_key_.name, theme::INK_SOFT);
@@ -437,14 +476,18 @@ class ScenesCard : public tessera::Card {
       key.y = y;
       key.w = cw;
       key.h = ch;
-      if (stop) {
+      if (stop || is_off_key(scenes_[i].entity)) {
+        // The stop key, or one of the sync integration's lights-off keys: an icon where the
+        // picture would be, the name under it as every key's (fill() writes the off key's).
         key.icon = ui::label(c.parent, Font::ICON, theme::ACCENT);
         lv_obj_set_pos(key.icon, x, y + (ch - name_h - pad - ui::line_height(Font::ICON)) / 2);
         lv_obj_set_size(key.icon, cw, ui::line_height(Font::ICON));
         lv_obj_set_style_text_align(key.icon, LV_TEXT_ALIGN_CENTER, 0);
-        ui::set_text(key.icon, ui::icon(STOP_ICON));
+        ui::set_text(key.icon, ui::icon(stop ? STOP_ICON : OFF_ICON));
         key.name = ui::label(c.parent, Font::BODY_LARGE, theme::INK);
-        ui::set_text(key.name, plugin_->text("stop_key"));
+        if (stop) {
+          ui::set_text(key.name, plugin_->text("stop_key"));  // an off key's: fill() writes it
+        }
         lv_obj_set_pos(key.name, x, y + ch - name_h);
         lv_obj_set_size(key.name, cw, name_h);
       } else {
@@ -457,7 +500,9 @@ class ScenesCard : public tessera::Card {
         lv_obj_set_pos(key.name, x, y + ch - name_h);
         lv_obj_set_size(key.name, cw, name_h);
       }
-      key.mark = make_mark(c.parent, frame_);  // after the picture and the name: over them
+      // The stop key wears no mark: it is not a scene and never runs last, so a mark of its
+      // own would sit on it for good.
+      key.mark = stop ? nullptr : make_mark(c.parent, frame_);  // after the name: over it
       place_mark(key, frame_);
     }
     fill();
@@ -486,6 +531,9 @@ class ScenesCard : public tessera::Card {
     }
     for (size_t i = 0; i < scenes_.size() && i < SLOTS; ++i) {
       ui::set_color(keys_[i].name, theme::INK);
+      if (keys_[i].icon) {
+        ui::set_color(keys_[i].icon, theme::ACCENT);  // an off key's icon
+      }
       color_mark(keys_[i], frame_);
     }
     if (stop_index_ >= 0) {
