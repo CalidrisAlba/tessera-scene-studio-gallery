@@ -96,7 +96,10 @@ Sync copies them to `www/` (already scaled to key-sized JPEGs), with `preview.ya
 naming each file for the address the tile asks for. Their authors are credited in
 `preview/CREDITS.md`, carried over from Scene Studio. The lights-off key needs no picture: it
 wears the power icon. (Without the pictures the bench runs too, with drawn ones and a note;
-`python3 scripts/make_preview_images.py` makes stand-in swatches.)
+`python3 scripts/make_preview_images.py` makes stand-in swatches.) The bench photographs whole pages
+too (`page-<n>-<light|dark>.png` in its `--out` folder); `scripts/make_store_picture.py` composes
+the store picture, `store.png`, from the one or two pages you pick, the first in front, in the
+frame and with the words of the plugins repository's own `tools/store_image.py`.
 
 ## Files
 
@@ -106,6 +109,7 @@ wears the power icon. (Without the pictures the bench runs too, with drawn ones 
 | `components/scene_gallery/` | The tile and the card, C++ for the screen's firmware. |
 | `scripts/sync_scene_images.py` | The picture pipeline, Python standard library only. |
 | `scripts/make_preview_images.py` | The swatches the bench shows, when `preview/` is missing. |
+| `scripts/make_store_picture.py` | The store picture (`store.png`), from the bench's photographs of the pages you pick. |
 | `preview.yaml`, `preview/` | What the bench shows, with the pictures' credits in `preview/CREDITS.md`. |
 | `translations/` | English and German. |
 

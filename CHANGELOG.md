@@ -9,6 +9,9 @@
 - The bench's preview shows Scene Studio's own preset pictures now, with their authors credited
   in `preview/CREDITS.md`: a living room of four scenes, and a studio of seven plus the
   lights-off key, all eight slots taken, with the stop key on for the card.
+- `scripts/make_store_picture.py` makes the store picture (`store.png`) from the bench's
+  photographs of whole pages: the one or two pages you pick, the first in front, in the frame and
+  with the words of the plugins repository's own `tools/store_image.py`.
 
 ## 0.6.0
 
