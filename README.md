@@ -6,8 +6,8 @@ with their pictures, made for the scenes of
 [andrejem](https://github.com/andrejem) (it works with any `scene.*` entity). One tile per room: the
 scene you give the tile is the first key, up to seven more come from its options. Each key shows the
 scene's preset picture and its name; a tap starts the scene, a tap beside the keys opens the
-plugin's card with the same scenes large, and the scene that ran last wears a mark: a bar across
-the top of its key, or a small frame around it.
+plugin's card with the same scenes large, and the scene that ran last wears a mark: a bar or a
+small frame around its key.
 
 ## The tile and its options
 
@@ -15,9 +15,9 @@ the top of its key, or a small frame around it.
 |---|---|
 | Entity (the inspector's first field) | Scene 1 of the room. |
 | Scene 2 … Scene 8 | Up to seven more scenes of the same room. The tile shows as many keys as fit its size: a few on a small tile, all eight on a full page. |
-| Scene names | The scene's name under its picture (a board without pictures shows the names alone). |
+| Scene names | The scene's name under its picture; off shows the pictures alone (a board without pictures shows the names alone, whatever this says). |
 | Picture folder | Where the scene's pictures are, under `/local/`. Default `scene-gallery`. |
-| Image entities | Take each key's picture from the Sync integration's image entities, at `/api/image_proxy/image.<scene>`. Off by default. |
+| Image entities | Take each key's picture from the Sync integration's image entities, at `/api/image_proxy/image.<scene>`. Off by default; under the Tessera add-on it has to be on (see *The pictures*). |
 | Mark of the last scene | A bar across the top of the last-run scene's key, a bar across its bottom (under the name, or under the picture when the names are off), or a small frame around it. Default: the frame. |
 | Stop dynamic lights | One more key, after the scenes, that stops Scene Studio's dynamic lights everywhere (its `scene_studio.stop_all_dynamic_scenes`, the same as the stop in Scene Studio's panel). Off by default; it needs Scene Studio. The tile shows it when it has room after the scenes, the card always has. |
 
@@ -25,8 +25,7 @@ the top of its key, or a small frame around it.
 
 The scene that ran last is marked with the option above. A scene's state is the moment it last
 ran, so the mark follows the last key that was tapped — including a lights-off key: tapping one
-moves the mark to it, as the lights are off now (the Sync integration's off keys are scene
-entities too, so they take part like any scene).
+moves the mark to it, for the lights are off now.
 
 For turning the lights off there is nothing to set on the tile: the
 [Scene Gallery Sync](https://github.com/CalidrisAlba/tessera-scene-studio-gallery-sync) integration
@@ -92,9 +91,12 @@ On a computer, the plugins repository's bench shows the plugin on every screen w
 
     python3 tools/preview.py /path/to/tessera-scene-studio-gallery
 
-It shows the tiles with the swatches of `preview/` for the scenes' pictures; when they are missing,
-`python3 scripts/make_preview_images.py` makes them once (the bench also runs without them, with
-drawn pictures and a note).
+The tiles' pictures come from `preview/`: the stand-in swatches that
+`python3 scripts/make_preview_images.py` makes once (the bench also runs without them, with drawn
+pictures and a note), or real preset pictures dropped in their place — the files of
+`www/scene-gallery/` (Scene Gallery Sync has already scaled them to key-sized JPEGs), named after
+their scenes, with `preview.yaml`'s `pictures:` naming each file for the address the tile asks
+for. The lights-off key needs no picture: it wears the power icon.
 
 ## Files
 

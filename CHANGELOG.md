@@ -6,6 +6,9 @@
   slot nobody chose a scene for) landed on that empty slot's key, so an off key in a late slot
   showed its name on a key made for a picture and its power icon never appeared, while the card
   was right. Every key now shows the scene of its own slot.
+- The bench's preview shows a studio with seven scenes and the lights-off key now, all eight
+  slots taken, and the README says how to drop real preset pictures into `preview/` in the
+  swatches' place.
 
 ## 0.6.0
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the pictures of preview/ once: eight little gradient swatches, the stand-ins of Scene
+"""Makes the pictures of preview/ once: seven little gradient swatches, the stand-ins of Scene
 Studio's preset pictures that tools/preview.py shows the tiles with (docs/PREVIEW.md). Run it in
 the plugin's folder when preview/ is missing:
 
@@ -23,7 +23,6 @@ GRADIENTS = {
     "concentrate": ((190, 220, 255), (140, 180, 230)),  # blue-white
     "nightlight":  ((255, 190, 120), (90, 50, 30)),    # dim amber
     "bloom":       ((255, 160, 180), (110, 60, 130)),   # pink into violet
-    "forest":      ((120, 200, 140), (20, 70, 60)),     # green
 }
 
 
