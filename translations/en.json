@@ -8,7 +8,7 @@
   },
   "app": {
     "name": "Scene gallery",
-    "summary": "A room's scenes as keys with their pictures, made for the scenes of Scene Studio. A tap starts a scene, a tap beside the keys opens them large, and the scene that ran last wears a mark: a bar or a small frame.",
+    "summary": "A room's scenes on a tile, made for the scenes of Scene Studio.",
     "tile_name": "Scenes",
     "tile_example": "The scenes of a room",
     "scene_2": "Scene 2",
