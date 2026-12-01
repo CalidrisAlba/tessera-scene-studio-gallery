@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- The mark of the scene that ran last is a small frame around its key by default, or a bar across
+  the top (the new "Mark of the last scene" option). The mark is now drawn over the key's picture:
+  before, the bar was made before the picture and hid behind it, invisible whenever the picture
+  was there.
+- The new "Stop dynamic lights" option adds one more key, after the scenes, that stops Scene
+  Studio's dynamic lights everywhere (`scene_studio.stop_all_dynamic_scenes`, the stop of
+  Scene Studio's panel). Off by default; the tile shows it when it has room, the card always has.
+
 ## 0.3.0
 
 - The new "Image entities" option takes the keys' pictures from the Scene Gallery Sync

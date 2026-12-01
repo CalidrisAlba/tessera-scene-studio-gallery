@@ -1,8 +1,10 @@
 // Scene gallery: a room's scenes as keys with their pictures. The tile shows as many keys as fit
 // (a small tile a few, a full page all eight), a tap on a key turns the scene on, a tap beside the
-// keys opens the card that shows them large. The scene that ran last wears an accent bar: a scene's
-// state is the moment it last ran, an ISO time that begins with the year ("2026-11-30 ..."), while
-// unknown and unavailable begin with a letter.
+// keys opens the card that shows them large. The scene that ran last wears a mark, a bar across
+// the top of its key or a small frame around it (the "Mark" option; the frame is the default).
+// With the "Stop dynamic lights" option on, one more key at the end stops Scene Studio's dynamic
+// lights. A scene's state is the moment it last ran, an ISO time that begins with the year
+// ("2026-11-30 ..."), while unknown and unavailable begin with a letter.
 #include "scene_gallery.h"
 
 #include <algorithm>
@@ -16,6 +18,9 @@ using tessera::Font;
 namespace ui = tessera::ui;
 
 static constexpr size_t SLOTS = 8;  // the tile's own scene and the seven options
+
+// The icon of the stop key, of Tessera's own set: "stop".
+static constexpr uint32_t STOP_ICON = 0xF04DB;
 
 // A scene's picture address. Under /local/, by the sync script's naming (the object id of its
 // entity), or through the sync integration's image entity (image.<object id>), at the address that
@@ -45,15 +50,45 @@ static const char *fallback_name(const char *entity) {
   return dot ? dot + 1 : entity;
 }
 
-// One key: a place for the picture, the scene's name, and the accent bar of the active scene.
+// One key: a place for the picture, the scene's name, the icon of the stop key, and the mark of
+// the scene that ran last.
 struct Key {
   lv_obj_t *picture = nullptr;
   lv_obj_t *name = nullptr;
-  lv_obj_t *bar = nullptr;
+  lv_obj_t *icon = nullptr;   // the stop key alone: its icon where a picture would be
+  lv_obj_t *mark = nullptr;  // the bar or the frame of the scene that ran last
   int x = 0, y = 0, w = 0, h = 0;  // its rectangle, for the tap
   bool made = false;               // the card builds only as many keys as it has scenes
   bool shown = false;
 };
+
+// The mark of the scene that ran last: a bar across the top of its key, or a frame around it. It
+// is made after the key's picture and its name, so it lies over them: a mark made before its
+// picture hides behind it, invisible.
+static lv_obj_t *make_mark(lv_obj_t *parent, bool frame) {
+  lv_obj_t *mark = ui::block(parent, theme::ACCENT);
+  if (frame) {
+    lv_obj_set_style_bg_opa(mark, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(mark, std::max(2, ui::px(2)), 0);
+    lv_obj_set_style_border_color(mark, ui::color(theme::ACCENT), 0);
+  }
+  return mark;
+}
+
+// The mark of a key, where its cell is: a bar across the top, or a frame around the whole key.
+static void place_mark(Key &key, bool frame) {
+  lv_obj_set_pos(key.mark, key.x, key.y);
+  lv_obj_set_size(key.mark, key.w, frame ? key.h : ui::px(3));
+}
+
+// The mark of a key in the colour of this look (the theme changed, or the key was made).
+static void color_mark(Key &key, bool frame) {
+  if (frame) {
+    lv_obj_set_style_border_color(key.mark, ui::color(theme::ACCENT), 0);
+  } else {
+    ui::set_fill(key.mark, tessera::Tone::NORMAL, theme::ACCENT);
+  }
+}
 
 // Reads a part of the tile's data: its state and its name. A part that is not there (a slot nobody
 // filled) leaves the scene as it was.
@@ -68,14 +103,25 @@ static void read_part(JsonVariantConst part, Scene &scene) {
 
 // Places a key in its cell of the grid. With pictures: the picture above, the name under it.
 // Without (a board with no memory for pictures, or names off): the name alone, centered, in the
-// largest font that fits.
-static void place_key(Key &key, int x, int y, int w, int h, bool show_names, bool has_pictures) {
+// largest font that fits. The stop key (an icon, no picture) takes its icon where the picture
+// would be, centered, with its name under it as every key's.
+static void place_key(Key &key, int x, int y, int w, int h, bool show_names, bool has_pictures,
+                      bool frame) {
   key.x = x;
   key.y = y;
   key.w = w;
   key.h = h;
-  const int bar_h = ui::px(3);
-  if (has_pictures && key.picture) {
+  if (key.icon) {
+    const int icon_h = ui::line_height(Font::ICON);
+    const int room = std::max(1, h - (show_names ? ui::line_height(Font::BODY) : 0));
+    lv_obj_set_pos(key.icon, x, y + (room - icon_h) / 2);
+    lv_obj_set_size(key.icon, w, icon_h);
+    lv_obj_set_style_text_align(key.icon, LV_TEXT_ALIGN_CENTER, 0);
+    const int name_h = ui::line_height(Font::BODY);
+    ui::set_font(key.name, Font::BODY);
+    lv_obj_set_pos(key.name, x, y + h - name_h);
+    lv_obj_set_size(key.name, w, name_h);
+  } else if (has_pictures && key.picture) {
     const int name_h = show_names ? ui::line_height(Font::BODY) : 0;
     const int pad = name_h ? ui::px(3) : 0;
     lv_obj_set_pos(key.picture, x, y);
@@ -85,28 +131,26 @@ static void place_key(Key &key, int x, int y, int w, int h, bool show_names, boo
       lv_obj_set_pos(key.name, x, y + h - name_h);
       lv_obj_set_size(key.name, w, name_h);
     }
-  }
-  if (!has_pictures || !show_names) {
+  } else {
     const Font face = h >= ui::line_height(Font::HEADLINE) * 3 ? Font::HEADLINE : Font::BODY_LARGE;
     ui::set_font(key.name, face);
     const int line = ui::line_height(face);
     lv_obj_set_pos(key.name, x, y + (h - line) / 2);
     lv_obj_set_size(key.name, w, line);
   }
-  lv_obj_set_pos(key.bar, x, y);
-  lv_obj_set_size(key.bar, w, bar_h);
+  place_mark(key, frame);
 }
 
-// Fills a key with its scene: the name, the picture, and the bar of the scene that ran last.
+// Fills a key with its scene: the name, the picture, and the mark of the scene that ran last.
 static void fill_key(Key &key, const Scene &scene, bool active, bool has_pictures) {
   ui::set_text(key.name, scene.name[0] ? scene.name : fallback_name(scene.entity));
   if (has_pictures && key.picture) {
     ui::set_picture(key.picture, scene.picture, tessera::Fit::COVER);
   }
   if (active) {
-    lv_obj_remove_flag(key.bar, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
   } else {
-    lv_obj_add_flag(key.bar, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
   }
 }
 
@@ -114,15 +158,21 @@ static void show_key(Key &key, bool shown) {
   key.shown = shown;
   if (shown) {
     lv_obj_remove_flag(key.name, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_remove_flag(key.bar, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
     if (key.picture) {
       lv_obj_remove_flag(key.picture, LV_OBJ_FLAG_HIDDEN);
     }
+    if (key.icon) {
+      lv_obj_remove_flag(key.icon, LV_OBJ_FLAG_HIDDEN);
+    }
   } else {
     lv_obj_add_flag(key.name, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(key.bar, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(key.mark, LV_OBJ_FLAG_HIDDEN);
     if (key.picture) {
       lv_obj_add_flag(key.picture, LV_OBJ_FLAG_HIDDEN);
+    }
+    if (key.icon) {
+      lv_obj_add_flag(key.icon, LV_OBJ_FLAG_HIDDEN);
     }
   }
 }
@@ -140,7 +190,14 @@ static size_t active_of(const tessera::List<Scene> &scenes) {
   return active;
 }
 
-// The tile: a grid of the room's scenes, as many keys as fit.
+// The grid of a tile or a card: how many columns the keys take. As square as the room allows.
+static int columns_of(int n, int width, int height) {
+  int cols = std::max(1, (int) std::ceil(std::sqrt((double) n * width / std::max(1, height))));
+  return cols;
+}
+
+// The tile: a grid of the room's scenes, as many keys as fit, and the stop key when one is wanted
+// and there is room after them.
 class GalleryTile : public tessera::Tile {
  public:
   explicit GalleryTile(SceneGalleryPlugin *plugin) : plugin_(plugin) {}
@@ -152,6 +209,10 @@ class GalleryTile : public tessera::Tile {
     snprintf(folder_, sizeof(folder_), "%s", c.options["folder"] | "scene-gallery");
     show_names_ = c.options["show_names"] | true;
     entity_pictures_ = c.options["entity_pictures"] | false;
+    frame_ = strcmp(c.options["active_mark"] | "frame", "frame") == 0;
+    stop_ = c.options["stop_dynamic"] | false;
+    plugin_->frame_ = frame_;
+    plugin_->stop_ = stop_;
     has_pictures_ = ui::pictures();
 
     // The tile's own entity is scene 1; the options chose scenes 2 to 8.
@@ -173,13 +234,20 @@ class GalleryTile : public tessera::Tile {
     for (size_t i = 0; i < SLOTS; ++i) {
       Key &key = keys_[i];
       key.made = true;
-      key.bar = ui::block(c.parent, theme::ACCENT);
       if (has_pictures_) {
         key.picture = ui::picture(c.parent);
       }
       key.name = ui::label(c.parent, Font::BODY, theme::INK_SOFT);
+      key.mark = make_mark(c.parent, frame_);  // after the picture and the name: over them
       show_key(key, false);
     }
+    // The stop key (no picture, no scene): its icon, its name and a mark it never wears.
+    stop_key_.made = true;
+    stop_key_.icon = ui::label(c.parent, Font::ICON, theme::ACCENT);
+    ui::set_text(stop_key_.icon, ui::icon(STOP_ICON));
+    stop_key_.name = ui::label(c.parent, Font::BODY, theme::INK_SOFT);
+    stop_key_.mark = make_mark(c.parent, frame_);
+    show_key(stop_key_, false);
 
     hint_ = ui::label(c.parent, Font::BODY, theme::MUTED);
     lv_obj_set_width(hint_, width_);
@@ -214,12 +282,16 @@ class GalleryTile : public tessera::Tile {
       for (auto &key : keys_) {
         show_key(key, false);
       }
+      show_key(stop_key_, false);
       return;
     }
+    // The stop key comes after the scenes, when the room is there for it; a small tile without
+    // room shows the scenes alone (the card always has room).
+    const bool stop_shown = stop_ && shown < capacity();
+    const int n = (int) shown + (stop_shown ? 1 : 0);
 
     // The grid of the keys: as square as the tile allows.
-    const int n = (int) shown;
-    int cols = std::max(1, (int) std::ceil(std::sqrt((double) n * width_ / std::max(1, height_))));
+    int cols = columns_of(n, width_, height_);
     cols = std::min(cols, cols_cap_);
     int rows = (n + cols - 1) / cols;
     while (rows > rows_cap_ && cols < cols_cap_) {
@@ -231,15 +303,21 @@ class GalleryTile : public tessera::Tile {
     for (int i = 0; i < (int) SLOTS; ++i) {
       if (i < n) {
         place_key(keys_[i], (i % cols) * (cw + gap_), (i / cols) * (ch + gap_), cw, ch, show_names_,
-                  has_pictures_);
+                  has_pictures_, frame_);
         show_key(keys_[i], true);
       } else {
         show_key(keys_[i], false);
       }
     }
+    if (stop_shown) {
+      place_key(stop_key_, ((int) shown % cols) * (cw + gap_), ((int) shown / cols) * (ch + gap_),
+                cw, ch, show_names_, has_pictures_, frame_);
+      ui::set_text(stop_key_.name, plugin_->text("stop_key"));
+    }
+    show_key(stop_key_, stop_shown);
 
     const size_t active = active_of(scenes_);
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < (int) shown; ++i) {
       fill_key(keys_[i], scenes_[i], (size_t) i == active, has_pictures_);
     }
   }
@@ -250,8 +328,11 @@ class GalleryTile : public tessera::Tile {
     ui::set_color(hint_, theme::MUTED);
     for (auto &key : keys_) {
       ui::set_color(key.name, theme::INK_SOFT);
-      ui::set_fill(key.bar, tessera::Tone::NORMAL, theme::ACCENT);
+      color_mark(key, frame_);
     }
+    ui::set_color(stop_key_.name, theme::INK_SOFT);
+    ui::set_color(stop_key_.icon, theme::ACCENT);
+    color_mark(stop_key_, frame_);
   }
 
   void on_tap() override {
@@ -268,6 +349,12 @@ class GalleryTile : public tessera::Tile {
           }
           return;  // one tap does one thing
         }
+      }
+      const Key &stop = stop_key_;
+      if (stop.shown && p.x >= stop.x && p.x < stop.x + stop.w && p.y >= stop.y &&
+          p.y < stop.y + stop.h) {
+        tessera::action("scene_studio.stop_all_dynamic_scenes", "");
+        return;
       }
     }
     if (!scenes_.empty()) {
@@ -297,15 +384,18 @@ class GalleryTile : public tessera::Tile {
   int width_ = 0, height_ = 0, tile_ = -1;
   int gap_ = 0, cols_cap_ = 1, rows_cap_ = 1;
   bool show_names_ = true, entity_pictures_ = false, has_pictures_ = false;
+  bool frame_ = true, stop_ = false;
   char folder_[40];
   Slot slots_[SLOTS]{};
   tessera::List<Scene> scenes_;
   Key keys_[SLOTS];
+  Key stop_key_;
   lv_obj_t *hint_ = nullptr;
 };
 
-// The card: the same scenes large, one key a finger cannot miss. The tile handed its scenes over
-// when it opened the card (a card cannot read the tile's options); on_state keeps them fresh.
+// The card: the same scenes large, one key a finger cannot miss, and the stop key at the end. The
+// tile handed its scenes over when it opened the card (a card cannot read the tile's options);
+// on_state keeps them fresh.
 class ScenesCard : public tessera::Card {
  public:
   explicit ScenesCard(SceneGalleryPlugin *plugin) : plugin_(plugin) {}
@@ -314,6 +404,8 @@ class ScenesCard : public tessera::Card {
     width_ = c.width;
     height_ = c.height;
     has_pictures_ = ui::pictures();
+    frame_ = plugin_->frame_mark;
+    stop_ = plugin_->stop_key && plugin_->text("stop_key") && *plugin_->text("stop_key");
     scenes_ = plugin_->opened();
 
     if (scenes_.empty()) {
@@ -325,16 +417,19 @@ class ScenesCard : public tessera::Card {
       return;
     }
 
+    const size_t n = std::min(scenes_.size(), SLOTS);
+    stop_index_ = stop_ ? (int) n : -1;
+    const int cells = (int) n + (stop_index_ >= 0 ? 1 : 0);
     gap_ = ui::px(ui::large() ? 10 : 6);
-    const int n = (int) scenes_.size();
     const int cols = width_ >= height_ ? 2 : 1;
-    const int rows = (n + cols - 1) / cols;
+    const int rows = (cells + cols - 1) / cols;
     const int cw = std::max(1, (width_ - (cols - 1) * gap_) / cols);
     const int ch = std::max(1, (height_ - (rows - 1) * gap_) / rows);
     const int name_h = ui::line_height(Font::BODY_LARGE);
     const int pad = ui::px(4);
-    for (int i = 0; i < n && i < (int) SLOTS; ++i) {
+    for (int i = 0; i < cells; ++i) {
       Key &key = keys_[i];
+      const bool stop = (i == stop_index_);
       const int x = (i % cols) * (cw + gap_), y = (i / cols) * (ch + gap_);
       key.made = true;
       key.shown = true;
@@ -342,17 +437,28 @@ class ScenesCard : public tessera::Card {
       key.y = y;
       key.w = cw;
       key.h = ch;
-      key.bar = ui::block(c.parent, theme::ACCENT);
-      if (has_pictures_) {
-        key.picture = ui::picture(c.parent);
-        lv_obj_set_pos(key.picture, x, y);
-        lv_obj_set_size(key.picture, cw, std::max(1, ch - name_h - pad));
+      if (stop) {
+        key.icon = ui::label(c.parent, Font::ICON, theme::ACCENT);
+        lv_obj_set_pos(key.icon, x, y + (ch - name_h - pad - ui::line_height(Font::ICON)) / 2);
+        lv_obj_set_size(key.icon, cw, ui::line_height(Font::ICON));
+        lv_obj_set_style_text_align(key.icon, LV_TEXT_ALIGN_CENTER, 0);
+        ui::set_text(key.icon, ui::icon(STOP_ICON));
+        key.name = ui::label(c.parent, Font::BODY_LARGE, theme::INK);
+        ui::set_text(key.name, plugin_->text("stop_key"));
+        lv_obj_set_pos(key.name, x, y + ch - name_h);
+        lv_obj_set_size(key.name, cw, name_h);
+      } else {
+        if (has_pictures_) {
+          key.picture = ui::picture(c.parent);
+          lv_obj_set_pos(key.picture, x, y);
+          lv_obj_set_size(key.picture, cw, std::max(1, ch - name_h - pad));
+        }
+        key.name = ui::label(c.parent, Font::BODY_LARGE, theme::INK);
+        lv_obj_set_pos(key.name, x, y + ch - name_h);
+        lv_obj_set_size(key.name, cw, name_h);
       }
-      key.name = ui::label(c.parent, Font::BODY_LARGE, theme::INK);
-      lv_obj_set_pos(key.name, x, y + ch - name_h);
-      lv_obj_set_size(key.name, cw, name_h);
-      lv_obj_set_pos(key.bar, x, y);
-      lv_obj_set_size(key.bar, cw, ui::px(4));
+      key.mark = make_mark(c.parent, frame_);  // after the picture and the name: over them
+      place_mark(key, frame_);
     }
     fill();
   }
@@ -380,7 +486,12 @@ class ScenesCard : public tessera::Card {
     }
     for (size_t i = 0; i < scenes_.size() && i < SLOTS; ++i) {
       ui::set_color(keys_[i].name, theme::INK);
-      ui::set_fill(keys_[i].bar, tessera::Tone::NORMAL, theme::ACCENT);
+      color_mark(keys_[i], frame_);
+    }
+    if (stop_index_ >= 0) {
+      ui::set_color(keys_[stop_index_].name, theme::INK);
+      ui::set_color(keys_[stop_index_].icon, theme::ACCENT);
+      color_mark(keys_[stop_index_], frame_);
     }
   }
 
@@ -389,10 +500,13 @@ class ScenesCard : public tessera::Card {
     if (p.x < 0 || p.y < 0) {
       return;
     }
-    for (size_t i = 0; i < scenes_.size() && i < SLOTS; ++i) {
+    const int cells = (int) std::min(scenes_.size(), SLOTS) + (stop_index_ >= 0 ? 1 : 0);
+    for (int i = 0; i < cells && i < (int) SLOTS + 1; ++i) {
       const Key &key = keys_[i];
       if (p.x >= key.x && p.x < key.x + key.w && p.y >= key.y && p.y < key.y + key.h) {
-        if (scenes_[i].entity[0]) {
+        if (i == stop_index_) {
+          tessera::action("scene_studio.stop_all_dynamic_scenes", "");
+        } else if (i < (int) scenes_.size() && scenes_[i].entity[0]) {
           tessera::action("scene.turn_on", scenes_[i].entity);
         }
         return;
@@ -409,10 +523,10 @@ class ScenesCard : public tessera::Card {
   }
 
   SceneGalleryPlugin *plugin_;
-  int width_ = 0, height_ = 0, gap_ = 0;
-  bool has_pictures_ = false;
+  int width_ = 0, height_ = 0, gap_ = 0, stop_index_ = -1;
+  bool has_pictures_ = false, frame_ = true, stop_ = false;
   tessera::List<Scene> scenes_;
-  Key keys_[SLOTS];
+  Key keys_[SLOTS + 1];
   lv_obj_t *hint_ = nullptr;
 };
 

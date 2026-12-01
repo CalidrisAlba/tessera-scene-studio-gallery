@@ -3,11 +3,12 @@
     "name": "Deutsch"
   },
   "screen": {
-    "choose": "Szenen wählen"
+    "choose": "Szenen wählen",
+    "stop_key": "Dynamik stoppen"
   },
   "app": {
-    "name": "Szenen-Galerie",
-    "summary": "Die Szenen eines Raums als Kacheln mit ihren Bildern, gemacht für die Szenen von Scene Studio. Ein Tipp startet eine Szene, ein Tipp daneben zeigt sie groß, und die Szene, die zuletzt lief, trägt einen Balken.",
+    "name": "Szenengalerie",
+    "summary": "Die Szenen eines Raums als Schlüssel mit ihren Bildern, gemacht für die Szenen von Scene Studio. Ein Tipp startet eine Szene, ein Tipp neben den Schlüsseln zeigt sie groß, und die Szene, die zuletzt lief, trägt eine Markierung: einen Balken oder einen kleinen Rahmen.",
     "tile_name": "Szenen",
     "tile_example": "Die Szenen eines Raums",
     "scene_2": "Szene 2",
@@ -21,9 +22,15 @@
     "show_names": "Szenennamen",
     "show_names_hint": "Der Name der Szene unter ihrem Bild.",
     "entity_pictures": "Bild-Entitäten",
-    "entity_pictures_hint": "Die Bilder von den Bild-Entitäten der Scene-Gallery-Sync-Integration holen, unter /api/image_proxy/image.<Szene>. Einschalten unter dem Tessera-Add-on (HAOS, Supervised), wo /local/ die Kachel nicht erreicht.",
+    "entity_pictures_hint": "Die Bilder von den Bild-Entitäten der Scene-Gallery-Sync-Integration nehmen, unter /api/image_proxy/image.<szene>. Anschalten unter dem Tessera-Add-on (HAOS, Supervised), wo /local/ die Kachel nicht erreicht.",
+    "active_mark": "Markierung der letzten Szene",
+    "active_mark_hint": "Wie die Szene, die zuletzt lief, auf Kachel und Karte markiert ist.",
+    "mark_bar": "Balken oben",
+    "mark_frame": "Kleiner Rahmen darum",
+    "stop_dynamic": "Dynamische Lichter stoppen",
+    "stop_dynamic_hint": "Ein Schlüssel, der die dynamischen Lichter von Scene Studio überall stoppt, wie der Stopp im Panel von Scene Studio. Braucht Scene Studio; die Kachel zeigt ihn nach den Szenen, wenn Platz ist, die Karte immer.",
     "folder": "Bildordner",
-    "folder_hint": "Wo die Szenenbilder liegen, unter /local/: scripts/sync_scene_images.py kopiert sie dorthin.",
+    "folder_hint": "Wo die Bilder der Szenen liegen, unter /local/: scripts/sync_scene_images.py kopiert sie dorthin.",
     "card_name": "Szenen"
   }
 }

@@ -26,12 +26,23 @@ class SceneGalleryPlugin : public Component, public tessera::Plugin {
   float get_setup_priority() const override { return setup_priority::DATA; }
 
   // The card cannot read the options of the tile it was opened from, so the tile hands its scenes
-  // over on the way, and the card reads them in open().
+  // over on the way, and the card reads them in open(). It hands its two keys settings the same
+  // way: what the last scene's mark looks like, and whether a stop key belongs at the end.
   void open(const tessera::List<Scene> &scenes, const char *entity, int tile) {
     opened_ = scenes;
+    frame_mark = frame_;
+    stop_key = stop_;
     tessera::open_card(plugin_id(), "scenes", entity, tile);
   }
   const tessera::List<Scene> &opened() const { return opened_; }
+
+  // Set by the tile that opens the card (a card cannot read the options).
+  bool frame_mark = true;  // the mark of the scene that ran last: a frame around its key, or a bar
+  bool stop_key = false;   // a last key that stops Scene Studio's dynamic lights
+
+  // The tile's own settings, read from its options in create().
+  bool frame_ = true;
+  bool stop_ = false;
 
  private:
   tessera::List<Scene> opened_;  // what the tile handed over, until the card closes

@@ -3,11 +3,12 @@
     "name": "English"
   },
   "screen": {
-    "choose": "Choose scenes"
+    "choose": "Choose scenes",
+    "stop_key": "Stop dynamic"
   },
   "app": {
     "name": "Scene gallery",
-    "summary": "A room's scenes as keys with their pictures, made for the scenes of Scene Studio. A tap starts a scene, a tap beside the keys opens them large, and the scene that ran last wears an accent bar.",
+    "summary": "A room's scenes as keys with their pictures, made for the scenes of Scene Studio. A tap starts a scene, a tap beside the keys opens them large, and the scene that ran last wears a mark: a bar or a small frame.",
     "tile_name": "Scenes",
     "tile_example": "The scenes of a room",
     "scene_2": "Scene 2",
@@ -22,6 +23,12 @@
     "show_names_hint": "The scene's name under its picture.",
     "entity_pictures": "Image entities",
     "entity_pictures_hint": "Take the pictures from the Scene Gallery Sync integration's image entities, at /api/image_proxy/image.<scene>. Turn on under the Tessera add-on (HAOS, Supervised), where /local/ cannot reach the tile.",
+    "active_mark": "Mark of the last scene",
+    "active_mark_hint": "How the scene that ran last is marked on the tile and the card.",
+    "mark_bar": "Bar across the top",
+    "mark_frame": "Small frame around it",
+    "stop_dynamic": "Stop dynamic lights",
+    "stop_dynamic_hint": "A key that stops Scene Studio's dynamic lights everywhere, as the stop in Scene Studio's panel does. It needs Scene Studio; the tile shows it after the scenes when it has room, the card always has.",
     "folder": "Picture folder",
     "folder_hint": "Where the scene's pictures are, under /local/: scripts/sync_scene_images.py copies them there.",
     "card_name": "Scenes"

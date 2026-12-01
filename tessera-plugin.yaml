@@ -2,12 +2,13 @@
 # Scene Studio (works with any scene.* entity). One tile per room: the tile's own entity is the
 # first scene, up to seven more come from its options. Each key shows the scene's picture from
 # /local/<folder>/<scene>.jpeg (scripts/sync_scene_images.py puts them there) and its name; a tap
-# starts the scene, a tap beside the keys opens them large on the plugin's card. The scene that ran
-# last wears an accent bar. No code and no words here: every name, label and hint below is a key into
+# starts the scene, a tap beside the keys opens them large on the plugin's card. The scene that
+# ran last wears a mark, a bar or a frame. With the stop key on, one more key ends Scene Studio's
+# dynamic lights. No code and no words here: every name, label and hint below is a key into
 # translations/<language>.json, part "app". docs/MANIFEST.md of the Tessera plugins repository has
 # every field.
 id: scene_gallery
-version: 0.3.0
+version: 0.4.0
 api: "0.15"
 icon: palette
 maintainer: CalidrisAlba
@@ -21,8 +22,9 @@ boards: any
 flash_kb: 12
 
 permissions:
-  # The one thing the tile does in Home Assistant: turning a scene on.
-  home_assistant_actions: [scene.turn_on]
+  # What the tile does in Home Assistant: turning a scene on, and stopping Scene Studio's
+  # dynamic lights (the stop key, an option off by default).
+  home_assistant_actions: [scene.turn_on, scene_studio.stop_all_dynamic_scenes]
 
 tiles:
   - id: room
@@ -30,9 +32,9 @@ tiles:
     icon: palette
     # From a few keys on a small tile to a grid that fills the page.
     sizes: { min: 1x1, max: 4x4, full: true }
-    # Eight keys: a picture place, a name and an accent bar each, and up to eight scenes of a name
-    # and a picture's path, kept in one PSRAM block (tessera::List).
-    memory: 2800
+    # Nine keys: the scenes' picture places, names and marks, the stop key's icon, name and mark,
+    # and the scenes themselves kept in one PSRAM block (tessera::List).
+    memory: 2900
     # The tile's keys are picture places: the scene's pictures, from /local/. The manifest says how
     # many places the tile may have, and only a tile with `pictures` may show pictures at all.
     pictures: 8
@@ -57,10 +59,20 @@ tiles:
       # proxy, where /local/ cannot reach the tile.
       - { id: entity_pictures, kind: toggle, default: false, label: entity_pictures,
           hint: entity_pictures_hint }
+      # How the scene that ran last is marked: a bar across the top of its key, or a small frame
+      # around it.
+      - { id: active_mark, kind: choice, default: frame, label: active_mark, hint: active_mark_hint,
+          choices: [{ value: bar, label: mark_bar }, { value: frame, label: mark_frame }] }
+      # A key at the end that stops Scene Studio's dynamic lights, everywhere: what the stop in
+      # Scene Studio's panel does. It needs Scene Studio; the tile shows it when it has room after
+      # the scenes, the card always has.
+      - { id: stop_dynamic, kind: toggle, default: false, label: stop_dynamic,
+          hint: stop_dynamic_hint }
       # Where the scene's pictures are: /local/<folder>/<scene>.jpeg, put there by the sync script.
       - { id: folder, kind: text, default: scene-gallery, label: folder, hint: folder_hint }
 
 cards:
   # The same scenes large, opened by a tap beside the keys (or while there are none). A key a
-  # finger cannot miss, its picture and its name; a tap starts the scene.
+  # finger cannot miss, its picture and its name; a tap starts the scene. The stop key at the end,
+  # when the tile asked for it.
   - { id: scenes, name: card_name, pictures: 8 }

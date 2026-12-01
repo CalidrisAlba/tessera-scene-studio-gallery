@@ -6,7 +6,8 @@ with their pictures, made for the scenes of
 [andrejem](https://github.com/andrejem) (it works with any `scene.*` entity). One tile per room: the
 scene you give the tile is the first key, up to seven more come from its options. Each key shows the
 scene's preset picture and its name; a tap starts the scene, a tap beside the keys opens the
-plugin's card with the same scenes large, and the scene that ran last wears an accent bar.
+plugin's card with the same scenes large, and the scene that ran last wears a mark: a bar across
+the top of its key, or a small frame around it.
 
 ## The tile and its options
 
@@ -17,6 +18,21 @@ plugin's card with the same scenes large, and the scene that ran last wears an a
 | Scene names | The scene's name under its picture (a board without pictures shows the names alone). |
 | Picture folder | Where the scene's pictures are, under `/local/`. Default `scene-gallery`. |
 | Image entities | Take each key's picture from the Sync integration's image entities, at `/api/image_proxy/image.<scene>`. Off by default. |
+| Mark of the last scene | A bar across the top of the last-run scene's key, or a small frame around it. Default: the frame. |
+| Stop dynamic lights | One more key, after the scenes, that stops Scene Studio's dynamic lights everywhere (its `scene_studio.stop_all_dynamic_scenes`, the same as the stop in Scene Studio's panel). Off by default; it needs Scene Studio. The tile shows it when it has room after the scenes, the card always has. |
+
+## The keys' marks and the lights-off keys
+
+The scene that ran last is marked with the option above. A scene's state is the moment it last
+ran, so the mark follows the last key that was tapped — including a lights-off key: tapping one
+moves the mark to it, as the lights are off now (the Sync integration's off keys are scene
+entities too, so they take part like any scene).
+
+For turning the lights off there is nothing to set on the tile: the
+[Scene Gallery Sync](https://github.com/CalidrisAlba/tessera-scene-studio-gallery-sync) integration
+(0.4.0+, *Lights-off keys* setting) adds `scene.gallery_off`, a scene entity that turns the
+lights of the scene that ran last off, and one `scene.<scene>_off` per scene. Add them to the tile
+like any other scene.
 
 ## The pictures
 
