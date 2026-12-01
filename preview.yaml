@@ -1,16 +1,17 @@
 # What tools/preview.py shows (docs/PREVIEW.md): a living room with four scenes, at a small tile's
 # few keys and as a full page, and a studio with seven scenes and the lights-off key, all eight
-# slots taken (the Sync integration's scene.gallery_off, which wears the power icon), its stop key
-# on for the card. Every scene's state is the moment it last ran (Scene Studio records it so); the
-# newest, Sailing away, wears the mark, the small frame by default. The pictures of preview/ are
-# Scene Studio's own preset pictures, their credits in preview/CREDITS.md.
+# slots taken (the Sync integration's scene.gallery_off, wearing the power icon and its name,
+# "Turn off", the word the integration's setting gives it), its stop key on for the card. Every
+# scene's state is the moment it last ran (Scene Studio records it so); the newest, Sailing away,
+# wears the mark, here the bar across the bottom. The pictures of preview/ are Scene Studio's own
+# preset pictures, their credits in preview/CREDITS.md.
 tiles:
   - tile: room
     name: Living room
     entity: scene.relax
     options:
       { scene_2: scene.rest, scene_3: scene.sailing_away, scene_4: scene.majestic_morning,
-        show_names: true, folder: scene-gallery }
+        show_names: true, active_mark: bottom, folder: scene-gallery }
     sizes: [1x1, 2x2, 3x2, full]
   - tile: room
     name: Studio
@@ -18,7 +19,8 @@ tiles:
     options:
       { scene_2: scene.concentrate, scene_3: scene.relax, scene_4: scene.rest,
         scene_5: scene.sailing_away, scene_6: scene.majestic_morning, scene_7: scene.red_aurora,
-        scene_8: scene.gallery_off, show_names: true, stop_dynamic: true, folder: scene-gallery }
+        scene_8: scene.gallery_off, show_names: true, active_mark: bottom, stop_dynamic: true,
+        folder: scene-gallery }
     sizes: [2x2, 4x2, full]
 
 states:
@@ -29,7 +31,7 @@ states:
   scene.energize:         { state: "2026-11-30T07:03:00+00:00", attributes: { friendly_name: Energize } }
   scene.concentrate:      { state: "unknown", attributes: { friendly_name: Concentrate } }
   scene.red_aurora:       { state: "unknown", attributes: { friendly_name: Red aurora } }
-  scene.gallery_off:      { state: "unknown", attributes: { friendly_name: Off } }
+  scene.gallery_off:      { state: "unknown", attributes: { friendly_name: Turn off } }
 
 cards:
   - { card: scenes, entity: scene.relax }
