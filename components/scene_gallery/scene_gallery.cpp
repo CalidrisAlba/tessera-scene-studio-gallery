@@ -312,11 +312,13 @@ class GalleryTile : public tessera::Tile {
         read_part(data["entities"][scene.key], scene);
       }
       picture_of(folder_, scene.entity, scene.picture, sizeof(scene.picture), entity_pictures_);
+      slot_of_[scenes_.size()] = (uint8_t) i;  // its key is the key of the slot it came from
       scenes_.push_back(scene);
     }
 
     show_hint(waiting || scenes_.empty());
     const size_t shown = std::min(scenes_.size(), capacity());
+    shown_ = shown;
     if (shown == 0) {
       for (auto &key : keys_) {
         show_key(key, false);
@@ -339,15 +341,22 @@ class GalleryTile : public tessera::Tile {
     }
     const int cw = std::max(1, (width_ - (cols - 1) * gap_) / cols);
     const int ch = std::max(1, (height_ - (rows - 1) * gap_) / rows);
-    for (int i = 0; i < (int) SLOTS; ++i) {
-      // Only the scenes (i < shown): the cell at index shown belongs to the stop key, and a
-      // key shown over it would take its taps and leave them doing nothing.
-      if (i < (int) shown) {
-        place_key(keys_[i], (i % cols) * (cw + gap_), (i / cols) * (ch + gap_), cw, ch, show_names_,
-                  has_pictures_, mark_);
-        show_key(keys_[i], true);
-      } else {
-        show_key(keys_[i], false);
+    bool on_grid[SLOTS] = {};  // the slots whose keys sit on the grid
+    for (int i = 0; i < (int) shown; ++i) {
+      // The scenes skip empty slots, so the i-th scene sits on the key of the slot it came
+      // from: its icon and its mark live on that key alone (before, a scene standing after an
+      // empty slot landed on that slot's key, and an off key's power icon never showed). The
+      // cells before the stop key's belong to the scenes; a key shown over the stop key's
+      // cell would take its taps and leave them doing nothing.
+      const uint8_t slot = slot_of_[i];
+      on_grid[slot] = true;
+      place_key(keys_[slot], (i % cols) * (cw + gap_), (i / cols) * (ch + gap_), cw, ch, show_names_,
+                has_pictures_, mark_);
+      show_key(keys_[slot], true);
+    }
+    for (size_t s = 0; s < SLOTS; ++s) {
+      if (!on_grid[s]) {
+        show_key(keys_[s], false);  // the key of an empty slot, or of one beyond the tile's room
       }
     }
     if (stop_shown) {
@@ -358,8 +367,8 @@ class GalleryTile : public tessera::Tile {
     show_key(stop_key_, stop_shown);
 
     const size_t active = active_of(scenes_);
-    for (int i = 0; i < (int) shown; ++i) {
-      fill_key(keys_[i], scenes_[i], (size_t) i == active, has_pictures_);
+    for (size_t i = 0; i < shown; ++i) {
+      fill_key(keys_[slot_of_[i]], scenes_[i], i == active, has_pictures_);
     }
   }
 
@@ -382,15 +391,10 @@ class GalleryTile : public tessera::Tile {
   void on_tap() override {
     const tessera::Point p = tessera::tap_point();
     if (p.x >= 0 && p.y >= 0) {
-      for (size_t i = 0; i < SLOTS; ++i) {
-        const Key &key = keys_[i];
-        if (!key.shown) {
-          continue;
-        }
+      for (size_t i = 0; i < shown_ && i < scenes_.size(); ++i) {
+        const Key &key = keys_[slot_of_[i]];
         if (p.x >= key.x && p.x < key.x + key.w && p.y >= key.y && p.y < key.y + key.h) {
-          if (i < scenes_.size() && scenes_[i].entity[0]) {
-            tessera::action("scene.turn_on", scenes_[i].entity);
-          }
+          tessera::action("scene.turn_on", scenes_[i].entity);
           return;  // one tap does one thing
         }
       }
@@ -433,6 +437,8 @@ class GalleryTile : public tessera::Tile {
   char folder_[40];
   Slot slots_[SLOTS]{};
   tessera::List<Scene> scenes_;
+  size_t shown_ = 0;              // how many scenes the tile has room for (on_state's count)
+  uint8_t slot_of_[SLOTS] = {};   // the i-th scene's slot: every key shows the scene of its own slot
   Key keys_[SLOTS];
   Key stop_key_;
   lv_obj_t *hint_ = nullptr;

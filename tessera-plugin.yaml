@@ -9,7 +9,7 @@
 # translations/<language>.json, part "app". docs/MANIFEST.md of the Tessera plugins repository has
 # every field.
 id: scene_gallery
-version: 0.6.0
+version: 0.6.1
 api: "0.15"
 icon: palette
 maintainer: CalidrisAlba

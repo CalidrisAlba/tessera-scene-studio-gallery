@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+- Fixed the lights-off key's power icon on the tile. A scene standing after an empty slot (a
+  slot nobody chose a scene for) landed on that empty slot's key, so an off key in a late slot
+  showed its name on a key made for a picture and its power icon never appeared, while the card
+  was right. Every key now shows the scene of its own slot.
+
 ## 0.6.0
 
 - The mark of the scene that ran last has a third look: a bar across the bottom of its key
