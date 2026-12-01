@@ -91,12 +91,12 @@ On a computer, the plugins repository's bench shows the plugin on every screen w
 
     python3 tools/preview.py /path/to/tessera-scene-studio-gallery
 
-The tiles' pictures come from `preview/`: the stand-in swatches that
-`python3 scripts/make_preview_images.py` makes once (the bench also runs without them, with drawn
-pictures and a note), or real preset pictures dropped in their place — the files of
-`www/scene-gallery/` (Scene Gallery Sync has already scaled them to key-sized JPEGs), named after
-their scenes, with `preview.yaml`'s `pictures:` naming each file for the address the tile asks
-for. The lights-off key needs no picture: it wears the power icon.
+The tiles' pictures come from `preview/`: Scene Studio's own preset pictures, as Scene Gallery
+Sync copies them to `www/` (already scaled to key-sized JPEGs), with `preview.yaml`'s `pictures:`
+naming each file for the address the tile asks for. Their authors are credited in
+`preview/CREDITS.md`, carried over from Scene Studio. The lights-off key needs no picture: it
+wears the power icon. (Without the pictures the bench runs too, with drawn ones and a note;
+`python3 scripts/make_preview_images.py` makes stand-in swatches.)
 
 ## Files
 
@@ -106,7 +106,7 @@ for. The lights-off key needs no picture: it wears the power icon.
 | `components/scene_gallery/` | The tile and the card, C++ for the screen's firmware. |
 | `scripts/sync_scene_images.py` | The picture pipeline, Python standard library only. |
 | `scripts/make_preview_images.py` | The swatches the bench shows, when `preview/` is missing. |
-| `preview.yaml`, `preview/` | What the bench shows. |
+| `preview.yaml`, `preview/` | What the bench shows, with the pictures' credits in `preview/CREDITS.md`. |
 | `translations/` | English and German. |
 
 ## With thanks
@@ -114,6 +114,8 @@ for. The lights-off key needs no picture: it wears the power icon.
 [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) is by
 [MaxGramser](https://github.com/MaxGramser);
 [Scene Studio](https://github.com/andrejem/scene-studio) is by
-[andrejem](https://github.com/andrejem). This plugin is a small thing on top of their work.
+[andrejem](https://github.com/andrejem). The preview's pictures are Scene Studio's preset
+pictures, their authors credited in `preview/CREDITS.md`. This plugin is a small thing on top of
+their work.
 
 MIT licensed; see [CHANGELOG.md](CHANGELOG.md) for what changed.

@@ -2,51 +2,43 @@
 # few keys and as a full page, and a studio with seven scenes and the lights-off key, all eight
 # slots taken (the Sync integration's scene.gallery_off, which wears the power icon), its stop key
 # on for the card. Every scene's state is the moment it last ran (Scene Studio records it so); the
-# newest, the sunset, wears the mark, the small frame by default. The pictures stand
-# for what scripts/sync_scene_images.py puts under /local/scene-gallery/.
+# newest, Sailing away, wears the mark, the small frame by default. The pictures of preview/ are
+# Scene Studio's own preset pictures, their credits in preview/CREDITS.md.
 tiles:
   - tile: room
     name: Living room
-    entity: scene.living_room_relax
+    entity: scene.relax
     options:
-      { scene_2: scene.living_room_sunset, scene_3: scene.living_room_read,
-        scene_4: scene.living_room_energize, show_names: true, folder: scene-gallery }
+      { scene_2: scene.rest, scene_3: scene.sailing_away, scene_4: scene.majestic_morning,
+        show_names: true, folder: scene-gallery }
     sizes: [1x1, 2x2, 3x2, full]
   - tile: room
     name: Studio
-    entity: scene.studio_relax
+    entity: scene.energize
     options:
-      { scene_2: scene.studio_sunset, scene_3: scene.studio_read, scene_4: scene.studio_energize,
-        scene_5: scene.studio_concentrate, scene_6: scene.studio_nightlight, scene_7: scene.studio_bloom,
+      { scene_2: scene.concentrate, scene_3: scene.relax, scene_4: scene.rest,
+        scene_5: scene.sailing_away, scene_6: scene.majestic_morning, scene_7: scene.red_aurora,
         scene_8: scene.gallery_off, show_names: true, stop_dynamic: true, folder: scene-gallery }
     sizes: [2x2, 4x2, full]
 
 states:
-  scene.living_room_relax:    { state: "2026-11-30T17:42:00+00:00", attributes: { friendly_name: Relax } }
-  scene.living_room_sunset:   { state: "2026-11-30T18:32:00+00:00", attributes: { friendly_name: Sunset } }
-  scene.living_room_read:     { state: "2026-11-30T16:11:00+00:00", attributes: { friendly_name: Read } }
-  scene.living_room_energize: { state: "2026-11-30T07:03:00+00:00", attributes: { friendly_name: Energize } }
-  scene.studio_relax:      { state: "2026-11-29T22:40:00+00:00", attributes: { friendly_name: Relax } }
-  scene.studio_sunset:     { state: "2026-11-30T18:30:00+00:00", attributes: { friendly_name: Sunset } }
-  scene.studio_read:       { state: "2026-11-30T15:05:00+00:00", attributes: { friendly_name: Read } }
-  scene.studio_energize:   { state: "2026-11-30T06:59:00+00:00", attributes: { friendly_name: Energize } }
-  scene.studio_concentrate: { state: "unknown", attributes: { friendly_name: Concentrate } }
-  scene.studio_nightlight:  { state: "unknown", attributes: { friendly_name: Nightlight } }
-  scene.studio_bloom:       { state: "unknown", attributes: { friendly_name: Bloom } }
-  scene.gallery_off:         { state: "unknown", attributes: { friendly_name: Off } }
+  scene.relax:            { state: "2026-11-30T17:42:00+00:00", attributes: { friendly_name: Relax } }
+  scene.rest:             { state: "2026-11-29T21:05:00+00:00", attributes: { friendly_name: Rest } }
+  scene.sailing_away:     { state: "2026-11-30T18:32:00+00:00", attributes: { friendly_name: Sailing away } }
+  scene.majestic_morning: { state: "2026-11-30T06:21:00+00:00", attributes: { friendly_name: Majestic morning } }
+  scene.energize:         { state: "2026-11-30T07:03:00+00:00", attributes: { friendly_name: Energize } }
+  scene.concentrate:      { state: "unknown", attributes: { friendly_name: Concentrate } }
+  scene.red_aurora:       { state: "unknown", attributes: { friendly_name: Red aurora } }
+  scene.gallery_off:      { state: "unknown", attributes: { friendly_name: Off } }
 
 cards:
-  - { card: scenes, entity: scene.living_room_relax }
+  - { card: scenes, entity: scene.relax }
 
 pictures:
-  "/local/scene-gallery/living_room_relax.jpeg":    preview/relax.png
-  "/local/scene-gallery/living_room_sunset.jpeg":   preview/sunset.png
-  "/local/scene-gallery/living_room_read.jpeg":     preview/read.png
-  "/local/scene-gallery/living_room_energize.jpeg": preview/energize.png
-  "/local/scene-gallery/studio_relax.jpeg":        preview/relax.png
-  "/local/scene-gallery/studio_sunset.jpeg":       preview/sunset.png
-  "/local/scene-gallery/studio_read.jpeg":         preview/read.png
-  "/local/scene-gallery/studio_energize.jpeg":      preview/energize.png
-  "/local/scene-gallery/studio_concentrate.jpeg":  preview/concentrate.png
-  "/local/scene-gallery/studio_nightlight.jpeg":   preview/nightlight.png
-  "/local/scene-gallery/studio_bloom.jpeg":        preview/bloom.png
+  "/local/scene-gallery/relax.jpeg":            preview/relax.jpeg
+  "/local/scene-gallery/rest.jpeg":             preview/rest.jpeg
+  "/local/scene-gallery/sailing_away.jpeg":     preview/sailing_away.jpeg
+  "/local/scene-gallery/majestic_morning.jpeg": preview/majestic_morning.jpeg
+  "/local/scene-gallery/energize.jpeg":         preview/energize.jpeg
+  "/local/scene-gallery/concentrate.jpeg":      preview/concentrate.jpeg
+  "/local/scene-gallery/red_aurora.jpeg":       preview/red_aurora.jpeg
