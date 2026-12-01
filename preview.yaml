@@ -1,6 +1,7 @@
 # What tools/preview.py shows (docs/PREVIEW.md): a living room with four scenes, at a small tile's
 # few keys and as a full page, and a studio with all eight. Every scene's state is the moment it last
-# ran (Scene Studio records it so); the newest, the sunset, wears the accent bar. The pictures stand
+# ran (Scene Studio records it so); the newest, the sunset, wears the mark, the small frame by
+# default. The pictures stand
 # for what scripts/sync_scene_images.py puts under /local/scene-gallery/.
 tiles:
   - tile: room

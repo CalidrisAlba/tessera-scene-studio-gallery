@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- The mark of the scene that ran last has a third look: a bar across the bottom of its key
+  ("Bar across the bottom", the new choice of the "Mark of the last scene" option), under the
+  scene's name, or under its picture when the names are off. The bar across the top, the small
+  frame (still the default) and the card behave as before.
+
 ## 0.5.0
 
 - Fixed the stop key: on the tile, one key too many was laid over its cell, so a tap landed on

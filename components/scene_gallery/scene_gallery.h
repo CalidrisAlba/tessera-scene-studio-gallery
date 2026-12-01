@@ -19,6 +19,15 @@ struct Scene {
   char state[32];    // the moment the scene last ran (an ISO time), or unknown/unavailable
 };
 
+// How the scene that ran last is marked ("Mark of the last scene"): a bar across the top of its
+// key, a bar across its bottom (under the name, or under the picture when the names are off), or
+// a small frame around it.
+enum MarkStyle {
+  MARK_BAR = 0,
+  MARK_BOTTOM = 1,
+  MARK_FRAME = 2,
+};
+
 // The plugin: one tile (a room's scene gallery) and one card (the same scenes large).
 class SceneGalleryPlugin : public Component, public tessera::Plugin {
  public:
@@ -30,18 +39,18 @@ class SceneGalleryPlugin : public Component, public tessera::Plugin {
   // way: what the last scene's mark looks like, and whether a stop key belongs at the end.
   void open(const tessera::List<Scene> &scenes, const char *entity, int tile) {
     opened_ = scenes;
-    frame_mark = frame_;
+    mark_style = mark_;
     stop_key = stop_;
     tessera::open_card(plugin_id(), "scenes", entity, tile);
   }
   const tessera::List<Scene> &opened() const { return opened_; }
 
   // Set by the tile that opens the card (a card cannot read the options).
-  bool frame_mark = true;  // the mark of the scene that ran last: a frame around its key, or a bar
-  bool stop_key = false;   // a last key that stops Scene Studio's dynamic lights
+  MarkStyle mark_style = MARK_FRAME;  // the mark of the scene that ran last
+  bool stop_key = false;              // a last key that stops Scene Studio's dynamic lights
 
   // The tile's own settings, read from its options in create().
-  bool frame_ = true;
+  MarkStyle mark_ = MARK_FRAME;
   bool stop_ = false;
 
  private:

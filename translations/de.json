@@ -26,6 +26,7 @@
     "active_mark": "Markierung der letzten Szene",
     "active_mark_hint": "Wie die Szene, die zuletzt lief, auf Kachel und Karte markiert ist.",
     "mark_bar": "Balken oben",
+    "mark_bottom": "Balken unten",
     "mark_frame": "Kleiner Rahmen darum",
     "stop_dynamic": "Dynamische Lichter stoppen",
     "stop_dynamic_hint": "Ein Schlüssel, der die dynamischen Lichter von Scene Studio überall stoppt, wie der Stopp im Panel von Scene Studio. Braucht Scene Studio; die Kachel zeigt ihn nach den Szenen, wenn Platz ist, die Karte immer.",

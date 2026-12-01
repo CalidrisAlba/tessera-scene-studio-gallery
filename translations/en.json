@@ -26,6 +26,7 @@
     "active_mark": "Mark of the last scene",
     "active_mark_hint": "How the scene that ran last is marked on the tile and the card.",
     "mark_bar": "Bar across the top",
+    "mark_bottom": "Bar across the bottom",
     "mark_frame": "Small frame around it",
     "stop_dynamic": "Stop dynamic lights",
     "stop_dynamic_hint": "A key that stops Scene Studio's dynamic lights everywhere, as the stop in Scene Studio's panel does. It needs Scene Studio; the tile shows it after the scenes when it has room, the card always has.",

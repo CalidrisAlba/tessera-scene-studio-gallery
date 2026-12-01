@@ -9,7 +9,7 @@
 # translations/<language>.json, part "app". docs/MANIFEST.md of the Tessera plugins repository has
 # every field.
 id: scene_gallery
-version: 0.5.0
+version: 0.6.0
 api: "0.15"
 icon: palette
 maintainer: CalidrisAlba
@@ -60,10 +60,12 @@ tiles:
       # proxy, where /local/ cannot reach the tile.
       - { id: entity_pictures, kind: toggle, default: false, label: entity_pictures,
           hint: entity_pictures_hint }
-      # How the scene that ran last is marked: a bar across the top of its key, or a small frame
+      # How the scene that ran last is marked: a bar across the top of its key, a bar across its
+      # bottom (under the name, or under the picture when the names are off), or a small frame
       # around it.
       - { id: active_mark, kind: choice, default: frame, label: active_mark, hint: active_mark_hint,
-          choices: [{ value: bar, label: mark_bar }, { value: frame, label: mark_frame }] }
+          choices: [{ value: bar, label: mark_bar }, { value: bottom, label: mark_bottom },
+                   { value: frame, label: mark_frame }] }
       # A key at the end that stops Scene Studio's dynamic lights, everywhere: what the stop in
       # Scene Studio's panel does. It needs Scene Studio; the tile shows it when it has room after
       # the scenes, the card always has.

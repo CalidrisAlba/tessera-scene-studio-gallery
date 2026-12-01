@@ -1,7 +1,8 @@
 // Scene gallery: a room's scenes as keys with their pictures. The tile shows as many keys as fit
 // (a small tile a few, a full page all eight), a tap on a key turns the scene on, a tap beside the
-// keys opens the card that shows them large. The scene that ran last wears a mark, a bar across
-// the top of its key or a small frame around it (the "Mark" option; the frame is the default).
+// keys opens the card that shows them large. The scene that ran last wears a mark: a bar across
+// the top of its key, a bar across its bottom, or a small frame around it (the "Mark" option; the
+// frame is the default).
 // With the "Stop dynamic lights" option on, one more key at the end stops Scene Studio's dynamic
 // lights. A scene's state is the moment it last ran, an ISO time that begins with the year
 // ("2026-11-30 ..."), while unknown and unavailable begin with a letter. A lights-off key (a
@@ -76,12 +77,12 @@ struct Key {
   bool shown = false;
 };
 
-// The mark of the scene that ran last: a bar across the top of its key, or a frame around it. It
-// is made after the key's picture and its name, so it lies over them: a mark made before its
-// picture hides behind it, invisible.
-static lv_obj_t *make_mark(lv_obj_t *parent, bool frame) {
+// The mark of the scene that ran last: a bar across the top of its key, a bar across its bottom,
+// or a frame around it. It is made after the key's picture and its name, so it lies over them: a
+// mark made before its picture hides behind it, invisible.
+static lv_obj_t *make_mark(lv_obj_t *parent, MarkStyle style) {
   lv_obj_t *mark = ui::block(parent, theme::ACCENT);
-  if (frame) {
+  if (style == MARK_FRAME) {
     lv_obj_set_style_bg_opa(mark, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(mark, std::max(2, ui::px(2)), 0);
     lv_obj_set_style_border_color(mark, ui::color(theme::ACCENT), 0);
@@ -89,22 +90,24 @@ static lv_obj_t *make_mark(lv_obj_t *parent, bool frame) {
   return mark;
 }
 
-// The mark of a key, where its cell is: a bar across the top, or a frame around the whole key.
-// The stop key wears none (it is not a scene and never runs), so its mark is empty.
-static void place_mark(Key &key, bool frame) {
+// The mark of a key, where its cell is: a bar across the top, a bar across the bottom (under the
+// name, or under the picture when the names are off), or a frame around the whole key. The stop
+// key wears none (it is not a scene and never runs), so its mark is empty.
+static void place_mark(Key &key, MarkStyle style) {
   if (key.mark == nullptr) {
     return;
   }
-  lv_obj_set_pos(key.mark, key.x, key.y);
-  lv_obj_set_size(key.mark, key.w, frame ? key.h : ui::px(3));
+  const int thick = ui::px(3);
+  lv_obj_set_pos(key.mark, key.x, style == MARK_BOTTOM ? key.y + key.h - thick : key.y);
+  lv_obj_set_size(key.mark, key.w, style == MARK_FRAME ? key.h : thick);
 }
 
 // The mark of a key in the colour of this look (the theme changed, or the key was made).
-static void color_mark(Key &key, bool frame) {
+static void color_mark(Key &key, MarkStyle style) {
   if (key.mark == nullptr) {
     return;
   }
-  if (frame) {
+  if (style == MARK_FRAME) {
     lv_obj_set_style_border_color(key.mark, ui::color(theme::ACCENT), 0);
   } else {
     ui::set_fill(key.mark, tessera::Tone::NORMAL, theme::ACCENT);
@@ -127,7 +130,7 @@ static void read_part(JsonVariantConst part, Scene &scene) {
 // largest font that fits. The stop key (an icon, no picture) takes its icon where the picture
 // would be, centered, with its name under it as every key's.
 static void place_key(Key &key, int x, int y, int w, int h, bool show_names, bool has_pictures,
-                      bool frame) {
+                      MarkStyle style) {
   key.x = x;
   key.y = y;
   key.w = w;
@@ -159,7 +162,7 @@ static void place_key(Key &key, int x, int y, int w, int h, bool show_names, boo
     lv_obj_set_pos(key.name, x, y + (h - line) / 2);
     lv_obj_set_size(key.name, w, line);
   }
-  place_mark(key, frame);
+  place_mark(key, style);
 }
 
 // Fills a key with its scene: the name, the picture, and the mark of the scene that ran last.
@@ -238,9 +241,11 @@ class GalleryTile : public tessera::Tile {
     snprintf(folder_, sizeof(folder_), "%s", c.options["folder"] | "scene-gallery");
     show_names_ = c.options["show_names"] | true;
     entity_pictures_ = c.options["entity_pictures"] | false;
-    frame_ = strcmp(c.options["active_mark"] | "frame", "frame") == 0;
+    const char *mark = c.options["active_mark"] | "frame";
+    mark_ = strcmp(mark, "bar") == 0 ? MARK_BAR
+            : strcmp(mark, "bottom") == 0 ? MARK_BOTTOM : MARK_FRAME;
     stop_ = c.options["stop_dynamic"] | false;
-    plugin_->frame_ = frame_;
+    plugin_->mark_ = mark_;
     plugin_->stop_ = stop_;
     has_pictures_ = ui::pictures();
 
@@ -271,7 +276,7 @@ class GalleryTile : public tessera::Tile {
         key.picture = ui::picture(c.parent);
       }
       key.name = ui::label(c.parent, Font::BODY, theme::INK_SOFT);
-      key.mark = make_mark(c.parent, frame_);  // after the picture and the name: over them
+      key.mark = make_mark(c.parent, mark_);  // after the picture and the name: over them
       show_key(key, false);
     }
     // The stop key (no picture, no scene): its icon and its name. No mark: it is not a scene
@@ -339,7 +344,7 @@ class GalleryTile : public tessera::Tile {
       // key shown over it would take its taps and leave them doing nothing.
       if (i < (int) shown) {
         place_key(keys_[i], (i % cols) * (cw + gap_), (i / cols) * (ch + gap_), cw, ch, show_names_,
-                  has_pictures_, frame_);
+                  has_pictures_, mark_);
         show_key(keys_[i], true);
       } else {
         show_key(keys_[i], false);
@@ -347,7 +352,7 @@ class GalleryTile : public tessera::Tile {
     }
     if (stop_shown) {
       place_key(stop_key_, ((int) shown % cols) * (cw + gap_), ((int) shown / cols) * (ch + gap_),
-                cw, ch, show_names_, has_pictures_, frame_);
+                cw, ch, show_names_, has_pictures_, mark_);
       ui::set_text(stop_key_.name, plugin_->text("stop_key"));
     }
     show_key(stop_key_, stop_shown);
@@ -367,11 +372,11 @@ class GalleryTile : public tessera::Tile {
       if (key.icon) {
         ui::set_color(key.icon, theme::ACCENT);  // an off key's icon
       }
-      color_mark(key, frame_);
+      color_mark(key, mark_);
     }
     ui::set_color(stop_key_.name, theme::INK_SOFT);
     ui::set_color(stop_key_.icon, theme::ACCENT);
-    color_mark(stop_key_, frame_);
+    color_mark(stop_key_, mark_);
   }
 
   void on_tap() override {
@@ -423,7 +428,8 @@ class GalleryTile : public tessera::Tile {
   int width_ = 0, height_ = 0, tile_ = -1;
   int gap_ = 0, cols_cap_ = 1, rows_cap_ = 1;
   bool show_names_ = true, entity_pictures_ = false, has_pictures_ = false;
-  bool frame_ = true, stop_ = false;
+  MarkStyle mark_ = MARK_FRAME;
+  bool stop_ = false;
   char folder_[40];
   Slot slots_[SLOTS]{};
   tessera::List<Scene> scenes_;
@@ -443,7 +449,7 @@ class ScenesCard : public tessera::Card {
     width_ = c.width;
     height_ = c.height;
     has_pictures_ = ui::pictures();
-    frame_ = plugin_->frame_mark;
+    mark_ = plugin_->mark_style;
     stop_ = plugin_->stop_key && plugin_->text("stop_key") && *plugin_->text("stop_key");
     scenes_ = plugin_->opened();
 
@@ -502,8 +508,8 @@ class ScenesCard : public tessera::Card {
       }
       // The stop key wears no mark: it is not a scene and never runs last, so a mark of its
       // own would sit on it for good.
-      key.mark = stop ? nullptr : make_mark(c.parent, frame_);  // after the name: over it
-      place_mark(key, frame_);
+      key.mark = stop ? nullptr : make_mark(c.parent, mark_);  // after the name: over it
+      place_mark(key, mark_);
     }
     fill();
   }
@@ -534,12 +540,12 @@ class ScenesCard : public tessera::Card {
       if (keys_[i].icon) {
         ui::set_color(keys_[i].icon, theme::ACCENT);  // an off key's icon
       }
-      color_mark(keys_[i], frame_);
+      color_mark(keys_[i], mark_);
     }
     if (stop_index_ >= 0) {
       ui::set_color(keys_[stop_index_].name, theme::INK);
       ui::set_color(keys_[stop_index_].icon, theme::ACCENT);
-      color_mark(keys_[stop_index_], frame_);
+      color_mark(keys_[stop_index_], mark_);
     }
   }
 
@@ -572,7 +578,8 @@ class ScenesCard : public tessera::Card {
 
   SceneGalleryPlugin *plugin_;
   int width_ = 0, height_ = 0, gap_ = 0, stop_index_ = -1;
-  bool has_pictures_ = false, frame_ = true, stop_ = false;
+  bool has_pictures_ = false, stop_ = false;
+  MarkStyle mark_ = MARK_FRAME;
   tessera::List<Scene> scenes_;
   Key keys_[SLOTS + 1];
   lv_obj_t *hint_ = nullptr;

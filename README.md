@@ -18,7 +18,7 @@ the top of its key, or a small frame around it.
 | Scene names | The scene's name under its picture (a board without pictures shows the names alone). |
 | Picture folder | Where the scene's pictures are, under `/local/`. Default `scene-gallery`. |
 | Image entities | Take each key's picture from the Sync integration's image entities, at `/api/image_proxy/image.<scene>`. Off by default. |
-| Mark of the last scene | A bar across the top of the last-run scene's key, or a small frame around it. Default: the frame. |
+| Mark of the last scene | A bar across the top of the last-run scene's key, a bar across its bottom (under the name, or under the picture when the names are off), or a small frame around it. Default: the frame. |
 | Stop dynamic lights | One more key, after the scenes, that stops Scene Studio's dynamic lights everywhere (its `scene_studio.stop_all_dynamic_scenes`, the same as the stop in Scene Studio's panel). Off by default; it needs Scene Studio. The tile shows it when it has room after the scenes, the card always has. |
 
 ## The keys' marks and the lights-off keys
