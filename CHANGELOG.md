@@ -12,6 +12,16 @@
 - `scripts/make_store_picture.py` makes the store picture (`store.png`) from the bench's
   photographs of whole pages: the one or two pages you pick, the first in front, in the frame and
   with the words of the plugins repository's own `tools/store_image.py`.
+- Fixed the card taking another tile's settings: with two gallery tiles on one screen, the card
+  opened from one wore the mark and the stop key of the other, for the settings lived on the
+  plugin, where the tile created last overwrote the first's. The tile hands its own over with
+  its scenes now, the way it always handed them.
+- The card's lights-off and stop keys draw their icons in the ink of the names: the card stands
+  on the page's ground, where the accent blue was too faint to read, while a tile's keys stand
+  on a white of their own, where it reads.
+- A card key too low for an icon and a name both (a small screen's card) shows the icon alone,
+  centred, where the name stood right over it.
+- The README shows the store picture.
 
 ## 0.6.0
 

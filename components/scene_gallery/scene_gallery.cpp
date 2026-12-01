@@ -167,7 +167,9 @@ static void place_key(Key &key, int x, int y, int w, int h, bool show_names, boo
 
 // Fills a key with its scene: the name, the picture, and the mark of the scene that ran last.
 static void fill_key(Key &key, const Scene &scene, bool active, bool has_pictures) {
-  ui::set_text(key.name, scene.name[0] ? scene.name : fallback_name(scene.entity));
+  if (key.name) {
+    ui::set_text(key.name, scene.name[0] ? scene.name : fallback_name(scene.entity));
+  }
   if (has_pictures && key.picture) {
     ui::set_picture(key.picture, scene.picture, tessera::Fit::COVER);
   }
@@ -183,8 +185,14 @@ static void fill_key(Key &key, const Scene &scene, bool active, bool has_picture
 
 static void show_key(Key &key, bool shown) {
   key.shown = shown;
+  if (key.name) {
+    if (shown) {
+      lv_obj_remove_flag(key.name, LV_OBJ_FLAG_HIDDEN);
+    } else {
+      lv_obj_add_flag(key.name, LV_OBJ_FLAG_HIDDEN);
+    }
+  }
   if (shown) {
-    lv_obj_remove_flag(key.name, LV_OBJ_FLAG_HIDDEN);
     if (key.picture) {
       lv_obj_remove_flag(key.picture, LV_OBJ_FLAG_HIDDEN);
     }
@@ -192,7 +200,6 @@ static void show_key(Key &key, bool shown) {
       lv_obj_remove_flag(key.icon, LV_OBJ_FLAG_HIDDEN);
     }
   } else {
-    lv_obj_add_flag(key.name, LV_OBJ_FLAG_HIDDEN);
     if (key.picture) {
       lv_obj_add_flag(key.picture, LV_OBJ_FLAG_HIDDEN);
     }
@@ -245,8 +252,6 @@ class GalleryTile : public tessera::Tile {
     mark_ = strcmp(mark, "bar") == 0 ? MARK_BAR
             : strcmp(mark, "bottom") == 0 ? MARK_BOTTOM : MARK_FRAME;
     stop_ = c.options["stop_dynamic"] | false;
-    plugin_->mark_ = mark_;
-    plugin_->stop_ = stop_;
     has_pictures_ = ui::pictures();
 
     // The tile's own entity is scene 1; the options chose scenes 2 to 8.
@@ -406,7 +411,7 @@ class GalleryTile : public tessera::Tile {
       }
     }
     if (!scenes_.empty()) {
-      plugin_->open(scenes_, slots_[0].entity, tile_);  // a tap beside the keys: the card
+      plugin_->open(scenes_, slots_[0].entity, tile_, mark_, stop_);  // a tap beside the keys: the card
     }
   }
 
@@ -490,18 +495,28 @@ class ScenesCard : public tessera::Card {
       key.h = ch;
       if (stop || is_off_key(scenes_[i].entity)) {
         // The stop key, or one of the sync integration's lights-off keys: an icon where the
-        // picture would be, the name under it as every key's (fill() writes the off key's).
-        key.icon = ui::label(c.parent, Font::ICON, theme::ACCENT);
-        lv_obj_set_pos(key.icon, x, y + (ch - name_h - pad - ui::line_height(Font::ICON)) / 2);
-        lv_obj_set_size(key.icon, cw, ui::line_height(Font::ICON));
-        lv_obj_set_style_text_align(key.icon, LV_TEXT_ALIGN_CENTER, 0);
+        // picture would be, the name under it as every key's (fill() writes the off key's). The
+        // icon in the ink of the names: the card stands on the page's ground, on which the
+        // accent blue is too faint to read (the keys of a tile stand on a white of their own,
+        // where it reads; the bench measures both).
+        key.icon = ui::label(c.parent, Font::ICON, theme::INK);
+        const int icon_h = ui::line_height(Font::ICON);
         ui::set_text(key.icon, ui::icon(stop ? STOP_ICON : OFF_ICON));
-        key.name = ui::label(c.parent, Font::BODY_LARGE, theme::INK);
-        if (stop) {
-          ui::set_text(key.name, plugin_->text("stop_key"));  // an off key's: fill() writes it
+        if (ch >= name_h + icon_h + pad) {
+          lv_obj_set_pos(key.icon, x, y + (ch - name_h - pad - icon_h) / 2);
+          key.name = ui::label(c.parent, Font::BODY_LARGE, theme::INK);
+          if (stop) {
+            ui::set_text(key.name, plugin_->text("stop_key"));  // an off key's: fill() writes it
+          }
+          lv_obj_set_pos(key.name, x, y + ch - name_h);
+          lv_obj_set_size(key.name, cw, name_h);
+        } else {
+          // A cell too low for the two of them (a small screen's card): the icon alone,
+          // centred, for the name would stand right over it.
+          lv_obj_set_pos(key.icon, x, y + (ch - icon_h) / 2);
         }
-        lv_obj_set_pos(key.name, x, y + ch - name_h);
-        lv_obj_set_size(key.name, cw, name_h);
+        lv_obj_set_size(key.icon, cw, icon_h);
+        lv_obj_set_style_text_align(key.icon, LV_TEXT_ALIGN_CENTER, 0);
       } else {
         if (has_pictures_) {
           key.picture = ui::picture(c.parent);
@@ -542,15 +557,21 @@ class ScenesCard : public tessera::Card {
       ui::set_color(hint_, theme::MUTED);
     }
     for (size_t i = 0; i < scenes_.size() && i < SLOTS; ++i) {
-      ui::set_color(keys_[i].name, theme::INK);
+      if (keys_[i].name) {
+        ui::set_color(keys_[i].name, theme::INK);
+      }
       if (keys_[i].icon) {
-        ui::set_color(keys_[i].icon, theme::ACCENT);  // an off key's icon
+        ui::set_color(keys_[i].icon, theme::INK);  // an off key's icon, in the ink of the names
       }
       color_mark(keys_[i], mark_);
     }
     if (stop_index_ >= 0) {
-      ui::set_color(keys_[stop_index_].name, theme::INK);
-      ui::set_color(keys_[stop_index_].icon, theme::ACCENT);
+      if (keys_[stop_index_].name) {
+        ui::set_color(keys_[stop_index_].name, theme::INK);
+      }
+      if (keys_[stop_index_].icon) {
+        ui::set_color(keys_[stop_index_].icon, theme::INK);
+      }
       color_mark(keys_[stop_index_], mark_);
     }
   }

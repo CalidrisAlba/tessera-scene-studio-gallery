@@ -1,5 +1,7 @@
 # Scene gallery
 
+![Scene gallery](store.png)
+
 A [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) plugin: a room's scenes as keys
 with their pictures, made for the scenes of
 [Scene Studio](https://github.com/andrejem/scene-studio) by
